@@ -28,8 +28,8 @@ main = "src/main.cpp"
 sources = ["src/*.cppm", "src/*.cpp"]
 
 [dependencies]
-mlibs.devtools = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }  # the common commands; run, repos (a path of this repository in the tree)
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }  # eval compare's sheets
+mlibs.devtools = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }  # the common commands; run, repos (a path of this repository in the tree)
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }  # eval compare's sheets
 nlohmann.json    = "3.12.0"
 mcpplibs.cmdline = "0.6.0"
 mcpplibs.os      = "0.4.14"
