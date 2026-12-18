@@ -33,7 +33,7 @@ main = "app/main.ts"
 # The runtime it runs on, shipped as data (omui-launch): the specification its
 # scripts are written against, and the capability it uses: its design replayed in place (generate.replay).
 [package.metadata.openmui.runtime]
-openmui = "0.4"
+openmui = "0.5"
 needs   = ["generate"]
 
 [targets.subscription]
@@ -41,17 +41,17 @@ kind = "bin"
 main = { from = "omui.entry.player/closure" }  # the components its scripts name (build.mcpp: closure(), B7b)
 
 [dependencies]
-omui.entry.player = { git = "https://github.com/meng-engine/omui", rev = "535faacd45b3f03a0159a89d6e660517ec2d2d42" }
+omui.entry.player = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
 
 # Its build program (build.mcpp): the page on the Web (omui build --web).
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "535faacd45b3f03a0159a89d6e660517ec2d2d42", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482", host-module = true }
 
 [dev-dependencies]
 mcpplibs.mtest     = "0.11.6"
 mcpplibs.os        = "0.4.14"
-mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "dd800fbf4c9d9ed8a5dcb4b58359e03c866e28e7" }
-omui.player = { git = "https://github.com/meng-engine/omui", rev = "535faacd45b3f03a0159a89d6e660517ec2d2d42" }
+mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }
+omui.player = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
 mstudio.designer = { path = "../../modules/designer" }
-omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "535faacd45b3f03a0159a89d6e660517ec2d2d42" }
-omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "535faacd45b3f03a0159a89d6e660517ec2d2d42" }
+omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
+omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }

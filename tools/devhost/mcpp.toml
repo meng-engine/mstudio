@@ -28,12 +28,12 @@ kind = "bin"
 main = "src/main.cpp"
 
 [dependencies]
-omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "535faacd45b3f03a0159a89d6e660517ec2d2d42" }
+omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
 # The design's history is the host's (W16): it goes on while builds come and go.
 mstudio.designer = { path = "../../modules/designer" }
 # The design's history store, held here as builds come and go: the agent kernel's.
-mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "dd800fbf4c9d9ed8a5dcb4b58359e03c866e28e7" }
-omui.agent = { git = "https://github.com/meng-engine/omui", rev = "535faacd45b3f03a0159a89d6e660517ec2d2d42" }
+mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }
+omui.agent = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
 mcpplibs.os = "0.4.14"
 mcpplibs.cmdline = "0.6.0"
 
