@@ -31,13 +31,13 @@ kind = "lib"
 sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
-omui.view = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
-omui.abi = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
-omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
-omui.player = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
+omui.view = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
+omui.abi = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
+omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
+omui.player = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
 # A catalog's operation as the application's verb (omui::agent::verb_of).
-omui.agent = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
+omui.agent = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
 # The catalog's table (src/catalog): mlibs.control's entries, openas's effects.
 mlibs.control = { git = "https://github.com/meng-engine/mlibs", rev = "dd800fbf4c9d9ed8a5dcb4b58359e03c866e28e7" }
 openlifa.openas = "0.2.1"
@@ -45,7 +45,7 @@ openlifa.openas = "0.2.1"
 # the verbs' arguments go to it as JSON.
 mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "dd800fbf4c9d9ed8a5dcb4b58359e03c866e28e7" }
 # View documents as a design's sources (:view_sources): read and put in canonical form by their owner.
-omui.viewdoc = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
+omui.viewdoc = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
 mcpplibs.os   = "0.4.14"
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "dd800fbf4c9d9ed8a5dcb4b58359e03c866e28e7" }
 # The show (design.show, FE4): a step's changed regions read from two pictures, the timeline directed from them.
@@ -62,12 +62,12 @@ mcpplibs.mtest     = "0.11.6"
 # view_sources_test: the design adapter's contract on the view documents' sources.
 mlibs.agent.cts = { git = "https://github.com/meng-engine/mlibs", rev = "dd800fbf4c9d9ed8a5dcb4b58359e03c866e28e7" }
 mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "dd800fbf4c9d9ed8a5dcb4b58359e03c866e28e7" }
-omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
 # Twins of the application, as the entry makes them, for the tests.
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
 # slot_test: omui's designer slot suite on TypeScript, and the structured edits of a running TypeScript application.
-omui.player.cts = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
-omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "52e253689cb468395f79cec82594a9a1cb7b1ffd" }
+omui.player.cts = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
+omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "4167190e234414cdec89c7ec41561da4105c96a2" }
 
 # The declared data kinds this package owns (mlibs.xdef registry, D-209): each kind and its major
 # version, and the define module a data module imports each from (none: only tools write it).
