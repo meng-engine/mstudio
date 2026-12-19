@@ -34,14 +34,14 @@ sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
 # The tool kernel (T0): the subject `mstudio`, its command line and MCP entries.
-mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "8d91a5b96cd73ed794bfdadbfaa8b84ae28ec02e" }
-mlibs.control = { git = "https://github.com/meng-engine/mlibs", rev = "8d91a5b96cd73ed794bfdadbfaa8b84ae28ec02e" }
+mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "ac3f5c5c56bf0e3595360c262e6a805c5454caed" }
+mlibs.control = { git = "https://github.com/meng-engine/mlibs", rev = "ac3f5c5c56bf0e3595360c262e6a805c5454caed" }
 openlifa.openas  = "0.2.1"
 # The development player found as omui dev finds it (design film).
-mlibs.project = { git = "https://github.com/meng-engine/mlibs", rev = "8d91a5b96cd73ed794bfdadbfaa8b84ae28ec02e" }
+mlibs.project = { git = "https://github.com/meng-engine/mlibs", rev = "ac3f5c5c56bf0e3595360c262e6a805c5454caed" }
 # omui's agent command and MCP server, which carry the designer's catalog here.
-omui.cli = { git = "https://github.com/meng-engine/omui", rev = "c5e609ba95bcb551594fd2ebf260849b1d593fb0" }
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "c5e609ba95bcb551594fd2ebf260849b1d593fb0" }
+omui.cli = { git = "https://github.com/meng-engine/omui", rev = "4df5731a45a08085c0093764218165fb2f2555c7" }
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "4df5731a45a08085c0093764218165fb2f2555c7" }
 # The designer's catalog (design.ops.xdef.ts): the design.* verbs as declared.
 mstudio.designer = { path = "../../modules/designer" }
 mcpplibs.os      = "0.4.14"
@@ -51,4 +51,4 @@ programs = "directory"  # tests/cli/: one program, each file run and filtered as
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.6"
-omui.mcp = { git = "https://github.com/meng-engine/omui", rev = "c5e609ba95bcb551594fd2ebf260849b1d593fb0" }
+omui.mcp = { git = "https://github.com/meng-engine/omui", rev = "4df5731a45a08085c0093764218165fb2f2555c7" }
