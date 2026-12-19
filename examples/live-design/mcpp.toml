@@ -41,17 +41,17 @@ kind = "bin"
 main = { from = "omui.entry.player/closure" }  # the components its scripts name (build.mcpp: closure(), B7b)
 
 [dependencies]
-omui.entry.player = { git = "https://github.com/meng-engine/omui", rev = "d5a5cc4c4b88779759d6dc2a302539c4701ab9b0" }
+omui.entry.player = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
 
 # Its build program (build.mcpp): the page on the Web (omui build --web).
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "d5a5cc4c4b88779759d6dc2a302539c4701ab9b0", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc", host-module = true }
 
 [dev-dependencies]
 mcpplibs.mtest     = "0.11.6"
 mcpplibs.os        = "0.4.14"
-mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
-omui.player = { git = "https://github.com/meng-engine/omui", rev = "d5a5cc4c4b88779759d6dc2a302539c4701ab9b0" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "6f6746217feafe19640827acb2e0bf9e1db12b75" }
+omui.player = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
 mstudio.designer = { path = "../../modules/designer" }
-omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "d5a5cc4c4b88779759d6dc2a302539c4701ab9b0" }
-omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "d5a5cc4c4b88779759d6dc2a302539c4701ab9b0" }
+omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
+omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }

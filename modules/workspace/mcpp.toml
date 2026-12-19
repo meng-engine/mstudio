@@ -13,7 +13,7 @@ repo        = "https://github.com/meng-engine/mstudio"
 [package.metadata.openmui]
 maturity = "experimental"  # release plan §2.1: stable, preview or experimental (lint maturity)
 separate = "dependency: the composition of two domains' adapters (the designer's and hanim.studio's), kept out of the designer's consumers"
-reexports = ["mlibs.agent"]  # what its interface re-exports (lint module-closure): Design is an mlibs.agent Sources
+reexports = ["meng.agent"]  # what its interface re-exports (lint module-closure): Design is an meng.agent Sources
 kind = "tool"  # a composition of two toolkits' adapters (hanim.studio's documents among them), for Meng Studio's tools
 agent = { library = "a design's sources across domains: reached through the history's verbs of the program that holds it" }
 
@@ -24,14 +24,14 @@ kind = "lib"
 sources = ["src/*.cppm", "src/*.cpp"]
 
 [dependencies]
-mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "6f6746217feafe19640827acb2e0bf9e1db12b75" }
 mstudio.designer = { path = "../designer" }
-sunrisepeak.hanim.studio = { git = "https://github.com/Sunrisepeak/hanim", rev = "20072b62b5e49cf850073fa5acc7b69f24380efc" }
+sunrisepeak.hanim.studio = { git = "https://github.com/Sunrisepeak/hanim", rev = "52cb87e55cfa02cb7f366bca380709708551a3c3" }
 
 [dev-dependencies]
 mcpplibs.mtest  = "0.11.6"
 mcpplibs.os     = "0.4.14"
-# workspace_test: the adapters' contract (mlibs.agent.sources@1) on the composition.
-mlibs.agent.cts = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
-omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "d5a5cc4c4b88779759d6dc2a302539c4701ab9b0" }
+# workspace_test: the adapters' contract (meng.agent.sources@1) on the composition.
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "6f6746217feafe19640827acb2e0bf9e1db12b75" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
