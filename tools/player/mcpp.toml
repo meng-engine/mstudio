@@ -27,5 +27,5 @@ kind = "bin"
 main = { from = "omui.entry.player/player" }
 
 [dependencies]
-omui.entry.player = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
+omui.entry.player = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
 mstudio.designer = { path = "../../modules/designer" }

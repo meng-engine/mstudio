@@ -31,27 +31,27 @@ kind = "lib"
 sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
-omui.view = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
-omui.abi = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
-omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
-omui.player = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
+omui.view = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
+omui.abi = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
+omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
+omui.player = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
 # A catalog's operation as the application's verb (omui::agent::verb_of).
-omui.agent = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
+omui.agent = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
 # The catalog's table (src/catalog): meng.agent.control's entries, openas's effects.
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "6f6746217feafe19640827acb2e0bf9e1db12b75" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "1b30c955815db013596e750caeda5c954cfb61ea" }
 openlifa.openas = "0.2.1"
 # The design's history — the store and its operations — is the agent kernel's (D-173: one for every domain);
 # the verbs' arguments go to it as JSON.
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "6f6746217feafe19640827acb2e0bf9e1db12b75" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "1b30c955815db013596e750caeda5c954cfb61ea" }
 # View documents as a design's sources (:view_sources): read and put in canonical form by their owner.
-omui.viewdoc = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
+omui.viewdoc = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
 mcpplibs.os   = "0.4.14"
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "e579070cdd9f3c289b85b018b9888b0b07ce1c97" }
 # The show (design.show, FE4): a step's changed regions read from two pictures, the timeline directed from them.
-mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "2f7617a56f7dc745ff6999f4baf783e078a8be5e" }
-sunrisepeak.hanim.timeline = { git = "https://github.com/Sunrisepeak/hanim", rev = "52cb87e55cfa02cb7f366bca380709708551a3c3" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
+mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "62b61bc9fa90a1f4fb5e561a05691416df23d582" }
+sunrisepeak.hanim.timeline = { git = "https://github.com/Sunrisepeak/hanim", rev = "1505e557e7946c758a21854db6ae3239cb8a6251" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "e579070cdd9f3c289b85b018b9888b0b07ce1c97" }
 
 [test]
 programs = "directory"  # tests/designer/: one program, each file run and filtered as before
@@ -60,14 +60,14 @@ programs = "directory"  # tests/designer/: one program, each file run and filter
 # Tests are mtest's (D-147).
 mcpplibs.mtest     = "0.11.6"
 # view_sources_test: the design adapter's contract on the view documents' sources.
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "6f6746217feafe19640827acb2e0bf9e1db12b75" }
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
-omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "1b30c955815db013596e750caeda5c954cfb61ea" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "e579070cdd9f3c289b85b018b9888b0b07ce1c97" }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
 # Twins of the application, as the entry makes them, for the tests.
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
 # slot_test: omui's designer slot suite on TypeScript, and the structured edits of a running TypeScript application.
-omui.player.cts = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
-omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "892164224081d028f24a2eb5e04071ea179d00dc" }
+omui.player.cts = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
+omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "281ddafc95d1353dbcd29f045187f3b0200c7215" }
 
 # The declared data kinds this package owns (mlibs.xdef registry, D-209): each kind and its major
 # version, and the define module a data module imports each from (none: only tools write it).
