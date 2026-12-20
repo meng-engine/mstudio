@@ -1,0 +1,213 @@
+// mstudio.editors — Meng Studio's generic editors and the workbench's window (the design 2026-12-20 §7, §8).
+//
+// An editor is a view of omui over the design service's facets: it reads a domain as an agent does — `tree`, `props`,
+// `preview`, `at` — and changes it only by the requests of the catalogs, through the person's session, so what a
+// person does here is a request on record that an agent could have sent (one write path, D-343). The window lays
+// the workbench's layout out: splits as rows and columns, tab groups with their tabs, each area its editor's view.
+//
+//     mstudio::PluginHost plugins;
+//     mstudio::Workbench workbench(mstudio::editors::first_layout("bounce"), plugins);
+//     mstudio::editors::add_editors(workbench);
+//     mstudio::editors::Studio studio(workbench, {&documents});      // a designed subject: hanim's documents
+//     omui::AppSpec spec{.title = "Meng Studio", .view = [&] { return mstudio::editors::window(studio); }};
+//     spec.setup = [&](omui::Runtime& runtime) { mstudio::editors::attach(studio, runtime); };
+export module mstudio.editors;
+
+import std;
+export import omui.view;
+export import mstudio;
+import meng.agent;
+import omui.ui.base;
+import mlibs.rhi;
+import mrender.raster;
+import openas;
+
+export namespace mstudio::editors {
+
+// A designed domain's state as its facets answer it — each node by its address, its kind and its properties'
+// values (JSON) — read in the process at the owner's safe point, as a picture is (Studio::picture).
+struct Snapshot {
+    struct Node {
+        std::string kind;
+        std::map<std::string, std::string> values;
+    };
+    std::map<std::string, Node> nodes;
+};
+// What differs between two states at one address: a node added or removed, its kind changed, or a property's value
+// changed (`before` and `after` as JSON, "null" where it had none). In the order of the addresses, then properties.
+struct Difference {
+    enum class Kind : std::uint8_t { added, removed, retyped, changed };
+    std::string address;
+    Kind kind = Kind::changed;
+    std::string property, before, after;
+};
+[[nodiscard]] std::vector<Difference> differences(const Snapshot& before, const Snapshot& after);
+
+// A moment of a document in vectors, where its domain can give them: drawn by the window's own renderer on its device,
+// no picture read back (D-184). Its display list is at the document's own size and valid until the domain is asked again.
+struct Drawing {
+    const mrender::DisplayList* list = nullptr;  // the plane (over the world, where there is one)
+    double width = 0, height = 0;
+    mrender::Color background;
+    // A 3D world under the plane, drawn on the window's device into a colour target (rgba8, sampled) and a depth
+    // target (d32_float) of the size given, at the same moment: shown as it is, nothing read back. Where the window
+    // draws on no device, the domain's picture is shown instead. None: no world.
+    std::function<std::expected<void, std::string>(mlibs::rhi::Device& device, mlibs::rhi::Texture colour, mlibs::rhi::Texture depth, std::uint32_t width,
+                                                   std::uint32_t height)>
+        world;
+};
+using Drawer = std::function<std::expected<Drawing, std::string>(std::string_view of, double time)>;
+
+// What the window works through: the workbench and the domains it holds, and the person at the window, whose
+// requests go through a session of their own (decided and recorded like an agent's).
+class Studio {
+public:
+    Studio(Workbench& workbench, std::vector<meng::agent::Subject*> domains, openas::Actor person = {openas::Kind::person, "you", {}});
+    ~Studio();
+    Studio(const Studio&) = delete;
+    Studio& operator=(const Studio&) = delete;
+
+    // What one request answered: done or not, its data (JSON), or its error.
+    struct Reply {
+        bool done = false;
+        std::string data, code, text;
+    };
+    // A request as the person sends it: decided and recorded as an agent's. After a change, the signals below are
+    // read again.
+    Reply ask(std::string_view request);
+
+    [[nodiscard]] Workbench& workbench() noexcept;
+    // The session the person's requests go through, and the subjects it holds (the workbench first).
+    [[nodiscard]] meng::agent::SubjectSession& session() noexcept;
+    // The workbench and the domains: what the application serves agents beside its interface.
+    [[nodiscard]] std::vector<meng::agent::Subject*> subjects() const;
+    // The books an application's runtime keeps for its sessions (what was asked, what changed, who holds which
+    // place) and its clock: the person's session uses them from now on, so agents read what the person did and a
+    // person's gesture holds a property against their writes (`attach` gives the runtime's).
+    void share(const Governance& governance);
+    // The designed domain's sources, by name, as their texts are now (none: it keeps none).
+    [[nodiscard]] std::map<std::string, std::string> sources();
+    // The designed subject the editors open: the first of the domains that is designed ("" none).
+    [[nodiscard]] std::string domain() const;
+    // The designed domain's state now (its structure and properties). Error: no domain here has a structure.
+    [[nodiscard]] std::expected<Snapshot, std::string> snapshot();
+    // The state the history compares with: now. Until marked, the state when the history first asked.
+    void mark();
+    // What differs between the state marked and now, by address (the history's differences).
+    [[nodiscard]] std::vector<Difference> since_mark();
+    // The person, as openas writes an actor ("person:you").
+    [[nodiscard]] std::string person() const;
+    // A document's picture at a moment and scale, RGBA8: read in the process from the domain's design — the pixels
+    // the request `preview` answers as base64 — and kept while the domain's state, the moment and the scale are the
+    // same.
+    // `subject` names a designed subject other than the domain the editors open (the asset browser's thumbnails: "asset").
+    [[nodiscard]] std::expected<std::shared_ptr<const mrender::raster::Surface>, std::string> picture(std::string_view of, double time, double scale,
+                                                                                                     std::string_view subject = {});
+    // The image in a window's store an area draws its picture from: one an area, updated in place when the picture
+    // changes (what an editor of a plugin draws a picture with, too).
+    [[nodiscard]] mrender::ImageRef image(std::string_view area, mrender::ImageStore& store, const std::shared_ptr<const mrender::raster::Surface>& picture);
+    // A domain that draws its moments in vectors: the preview draws those on the window's device instead of a picture.
+    void draws(std::string_view subject, Drawer drawer);
+    // The designed domain's moment in vectors. Error: it gives none (the preview reads its picture instead), or why not.
+    [[nodiscard]] std::expected<Drawing, std::string> drawing(std::string_view of, double time);
+
+    // What the views follow, each told only when it changes: the layout (its snapshot without the areas' states), each
+    // area's state by its id (a preview's moment: moved, only the views that show it are drawn again), the person's
+    // selection and the designed domain's state (its hash).
+    omui::Signal<std::string> layout = omui::signal<std::string>("");
+    omui::Signal<std::map<std::string, std::string>> states = omui::signal<std::map<std::string, std::string>>({});
+    omui::Signal<std::vector<std::string>> selection = omui::signal<std::vector<std::string>>({});
+    omui::Signal<std::uint64_t> state = omui::signal<std::uint64_t>(0);
+    // The plugins' states and code, hashed together: what a plugin's view follows (enabled, disabled, reloaded).
+    omui::Signal<std::uint64_t> plugins = omui::signal<std::uint64_t>(0);
+    // Every domain's state, hashed together: what a view of another subject than the designed domain follows (assets).
+    omui::Signal<std::uint64_t> domains = omui::signal<std::uint64_t>(0);
+    // The agents' level and how many requests wait for the person ("" the workbench governs none): the status bar's.
+    omui::Signal<std::string> policy = omui::signal<std::string>("");
+    // Who else is where (the design 2026-12-20, O2): every other participant's selection and every claim held, by
+    // address, each actor in the colour of the order it came in. What shows an address marks it (presence_at).
+    omui::Signal<std::vector<omui::PresenceMark>> presence = omui::signal<std::vector<omui::PresenceMark>>({});
+    // The marks of an address: at it, or holding a part around it (a claim of the part and everything inside).
+    [[nodiscard]] std::vector<omui::PresenceMark> presence_at(std::string_view address) const;
+    // The marks within what an area or card shows (`of`; "" all): at it or anywhere inside it.
+    [[nodiscard]] std::vector<omui::PresenceMark> presence_in(std::string_view of) const;
+    // Read them again: what changed elsewhere — an agent's request on another session — shows. A change the person
+    // asks for here reads them at once; the application reads them a few times a second besides. A plugin's view
+    // whose files changed (it was reloaded) is read again too, in place, its state kept. `operation`: what changed,
+    // where known — a change of the workbench alone (`workbench.*`: its layout, an area's moment, a selection) reads
+    // the workbench's signals, not the domains' states, which only a domain's change moves.
+    void refresh(std::string_view operation = {});
+
+    // The window's runtime, once it has one (`attach` gives it): what a plugin's view is made in, where the plugin's
+    // operations are verbs its buttons invoke, and what serves the workbench, the domains and each active plugin's
+    // subjects to the window's agents (a plugin's from when it activates until it stops). `unserve` takes them back.
+    void serve(omui::Services& services);
+    void unserve();
+    // The view of an area whose editor type a script plugin contributes: the plugin's view document (`defineView`,
+    // openmui's) as the window's elements, its buttons' verbs the plugin's operations — each sent as the person's
+    // request through this studio's session. Read again, in place, when the plugin is reloaded. A view saying why
+    // when there is none: no plugin contributes the type, it is not active, its view does not read.
+    [[nodiscard]] omui::Element plugin_view(const Area& area);
+
+private:
+    [[nodiscard]] omui::Element plugin_element(const Area& area);
+
+public:
+
+    struct Impl;
+
+private:
+    std::unique_ptr<Impl> impl_;
+};
+
+// An editor type's view of one area (or card): what it shows comes from the area's `of` and state.
+using EditorView = std::function<omui::Element(Studio& studio, const Area& area)>;
+
+// The generic editor types, registered in the workbench as built-in editors, each opening what has the facet it
+// reads: `outline` (`structure`: a domain's nodes, the person's selection marked; pressing one selects it),
+// `preview` (`preview`: a document's picture at the area's moment; pressing a pixel selects the node that drew it)
+// `properties` (`properties`: the area's node or the person's selection, each property edited the way its type is,
+// and written by the request the facet gives for it), `timeline` (`time`: a document's spans on one scale and its
+// moment, which moves the document's previews), `operations` (`operations`: the domain's catalog, an operation a form
+// sent as the person's request) and `source` (`sources`: the domain's sources as text, read only); `history` (what
+// differs since a state marked, by address, from the structure and properties of the two states; the book of
+// changes by batch, an agent's marked until a person reviews it; one's own last change taken back),
+// `participants` (who is here, each agent's level, what waits for the person's answer, a stop for all) and
+// `activity` (the book of facts, each with the basis it was decided on).
+void add_editors(Workbench& workbench);
+// An editor type's view (a view saying it is missing, for a type without one).
+[[nodiscard]] EditorView view_of(std::string_view editor);
+
+// Each view by itself (what the window places in an area).
+[[nodiscard]] omui::Element outline(Studio& studio, const Area& area);
+// The layout's cards on the canvas under its view (canvas.cpp): each card its editor at the card's size, drawn at the
+// zoom; its title moves it (one workbench.canvas.move when let go) and expands it into an area; dragging the ground
+// pans (one workbench.canvas.view); the toolbar zooms.
+[[nodiscard]] omui::Element canvas(Studio& studio, const Area& area);
+[[nodiscard]] omui::Element preview(Studio& studio, const Area& area);
+[[nodiscard]] omui::Element properties(Studio& studio, const Area& area);
+[[nodiscard]] omui::Element timeline(Studio& studio, const Area& area);
+[[nodiscard]] omui::Element operations(Studio& studio, const Area& area);
+[[nodiscard]] omui::Element source(Studio& studio, const Area& area);
+[[nodiscard]] omui::Element history(Studio& studio, const Area& area);
+[[nodiscard]] omui::Element participants(Studio& studio, const Area& area);
+[[nodiscard]] omui::Element activity(Studio& studio, const Area& area);
+// The asset browser (`assets`): the project's assets with their thumbnails, kind, licence and where each is used,
+// searched by any of them; an asset not yet reviewed is marked reviewed by a person here (`asset.review`).
+[[nodiscard]] omui::Element assets(Studio& studio, const Area& area);
+
+// A layout a project starts with when it has none: the outline beside the preview of `document`.
+[[nodiscard]] Layout first_layout(std::string_view document);
+// The workbench's main window as a view: its splits as rows and columns, its tab groups with their tabs, each area
+// its editor's view under a title. Laid out again after each change.
+[[nodiscard]] omui::Element window(Studio& studio);
+// What the application does once its runtime exists (its setup): its endpoint serves agents the workbench and the
+// domains beside the interface, each request decided by the application's access, and the signals are read four
+// times a second, so what an agent changes shows. `detach` lets go (its teardown).
+void attach(Studio& studio, omui::Runtime& runtime);
+void detach(Studio& studio, omui::Runtime& runtime);
+
+// An address as an element id: each '/' a '.', each other character an id cannot have ('agent:helper') a '_'.
+[[nodiscard]] std::string id_of(std::string_view address);
+
+}  // namespace mstudio::editors

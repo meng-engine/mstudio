@@ -1,0 +1,199 @@
+// mstudio open — Meng Studio's workbench on a project (cli.cppm): hanim's documents as a built-in domain plugin, the
+// project's layout or a first one (the outline beside the preview), the window of mstudio.editors.
+module mstudio.cli;
+
+import std;
+import openas;
+import mcpplibs.os;
+import mlibs.json;
+import mstudio.editors;
+import omui;
+import hanim.studio;
+import hanim.timeline.tool;
+import mstudio.assets;
+
+namespace mstudio::cli {
+
+namespace {
+
+// hanim's documents as a built-in domain plugin: what the workbench's editors open.
+struct AnimationDomain final : Plugin {
+    hanim::studio::Documents documents;
+    hanim::timeline::tool::Timelines timelines;  // the project's timelines, designed (`timeline`)
+    explicit AnimationDomain(const std::filesystem::path& directory) : documents(directory), timelines(directory) {
+        documents.write_behind(true);  // a window's frame does not wait for the disk
+    }
+    std::vector<meng::agent::Subject*> subjects() override { return {&documents, &timelines}; }
+};
+
+// hanim's moments in vectors: what the preview draws on the window's device (its display list, no picture read back).
+// The documents are the plugin's while it is active: asked through what points at them then.
+editors::Drawer animation_drawer(hanim::studio::Documents* const& documents) {
+    return [&documents](std::string_view of, double time) -> std::expected<editors::Drawing, std::string> {
+        if (!documents) return std::unexpected(std::string("hanim's documents are not active (workbench.plugin.enable hanim.documents)"));
+        auto drawn = documents->drawn(of, time);
+        if (!drawn) return std::unexpected(drawn.error());
+        return editors::Drawing{.list = drawn->list, .width = drawn->width, .height = drawn->height, .background = drawn->background, .world = std::move(drawn->world)};
+    };
+}
+
+// The project's assets as a built-in plugin: the subject `asset` and its browser.
+struct AssetsPlugin final : Plugin {
+    mstudio::assets::Assets assets;
+    explicit AssetsPlugin(const std::filesystem::path& directory) : assets(directory) {}
+    std::vector<meng::agent::Subject*> subjects() override { return {&assets}; }
+};
+
+Manifest assets_manifest() {
+    Manifest manifest;
+    manifest.name = "mstudio.assets";
+    manifest.version = {0, 1, 0};
+    manifest.role = Role::domain;
+    manifest.tier = Tier::builtin;
+    manifest.design = std::string(meng::agent::design_protocol);
+    manifest.effects = {"read", "reversible"};
+    return manifest;
+}
+
+Manifest animation_manifest() {
+    Manifest manifest;
+    manifest.name = "hanim.documents";
+    manifest.version = {0, 1, 0};
+    manifest.role = Role::domain;
+    manifest.tier = Tier::builtin;
+    manifest.design = std::string(meng::agent::design_protocol);
+    manifest.effects = {"read", "reversible"};
+    return manifest;
+}
+
+}  // namespace
+
+int open_workbench(const meng::agent::Arguments& arguments, std::ostream& out, std::ostream& err) {
+    const std::filesystem::path dir = mcpplibs::os::fs::from_utf8(arguments.value("dir").value_or("."));
+    if (!std::filesystem::is_directory(dir)) {
+        err << std::format("mstudio open: `{}` is no directory: name a project's (`--dir`)\n", mcpplibs::os::fs::utf8(dir));
+        return 2;
+    }
+    // What a script plugin asks of the workbench is answered by a session over what the window holds now (the
+    // workbench and the active plugins' subjects, asked at each request: a stopped plugin's are gone), as its author.
+    meng::agent::Subject* bench = nullptr;
+    PluginHost* host = nullptr;
+    hanim::studio::Documents* documents = nullptr;  // the domain plugin's, while it is active
+    PluginHost plugins({.workbench_major = workbench_major,
+                        .request =
+                            [&bench, &host](const Manifest& plugin, std::string_view request) {
+                                const auto author = plugin.author.empty() ? std::nullopt : openas::parse(plugin.author);
+                                std::vector<meng::agent::Subject*> held;
+                                if (bench) held.push_back(bench);
+                                if (host) std::ranges::copy(host->subjects(), std::back_inserter(held));
+                                std::string data, code, text;
+                                meng::agent::SubjectSession(held, {.actor = author.value_or(openas::Actor{openas::Kind::program, plugin.name, {}})})
+                                    .request(request, [&](std::string_view record) {
+                                        auto parsed = mlibs::json::Document::parse(record, "record");
+                                        if (!parsed) return;
+                                        const auto root = parsed->root();
+                                        if (root["kind"].text() == "data" && data.empty()) data = root["data"].dump();
+                                        if (root["kind"].text() == "error") {
+                                            code = root["code"].text().value_or("");
+                                            text = root["text"].text().value_or("");
+                                        }
+                                    });
+                                if (!code.empty()) return std::format(R"({{"error":{{"code":{},"text":{}}}}})", mlibs::json::quote(code), mlibs::json::quote(text));
+                                return std::format(R"({{"data":{}}})", data.empty() ? std::string("null") : data);
+                            },
+                        .limits = {},
+                        .told = {},
+                        .author_cap = {}});
+    host = &plugins;
+    plugins.on_change([&documents](std::string_view what, const PluginEntry& plugin) {
+        if (plugin.manifest.name == "hanim.documents" && (what == "deactivated" || what == "disabled")) documents = nullptr;
+    });
+    // The one domain plugin: hanim's documents, built in and enabled (nothing in particular activates it: at once).
+    plugins.add_builtin(animation_manifest(), [dir, &documents](const Manifest&) {
+        auto made = std::make_unique<AnimationDomain>(dir);
+        documents = &made->documents;
+        return made;
+    });
+    if (auto enabled = plugins.enable("hanim.documents"); !enabled) {
+        err << std::format("mstudio open: {}\n", enabled.error());
+        return 1;
+    }
+    // And the project's assets (the browser's): after the documents, which the editors open first.
+    plugins.add_builtin(assets_manifest(), [dir](const Manifest&) { return std::make_unique<AssetsPlugin>(dir); });
+    if (auto enabled = plugins.enable("mstudio.assets"); !enabled) {
+        err << std::format("mstudio open: {}\n", enabled.error());
+        return 1;
+    }
+    // The script plugins of a directory (`--plugins`), each enabled (what activates it, activates it).
+    if (const auto given = arguments.value("plugins")) {
+        for (const Problem& problem : plugins.discover(mcpplibs::os::fs::from_utf8(*given))) err << std::format("mstudio open: {}\n", problem.text);
+        for (const PluginEntry* entry : plugins.plugins())
+            if (!entry->builtin)
+                if (auto enabled = plugins.enable(entry->manifest.name); !enabled) err << std::format("mstudio open: {}\n", enabled.error());
+    }
+    std::vector<meng::agent::Subject*> domains = plugins.subjects();
+    meng::agent::Design* design = domains.empty() ? nullptr : domains.front()->design();
+    // The layout: the project's, or one made for its first document (or the one named).
+    Layout layout;
+    const std::filesystem::path kept = dir / "studio.workbench.xdef.json";
+    if (std::filesystem::exists(kept)) {
+        auto loaded = load_layout(kept);
+        if (!loaded) {
+            err << std::format("mstudio open: {}\n", to_text(loaded.error()));
+            return 1;
+        }
+        layout = std::move(*loaded);
+    } else {
+        std::string document = arguments.value("document").value_or("");
+        if (document.empty() && design)
+            if (auto first = design->children(""); first && !first->empty()) document = first->front().address;
+        layout = editors::first_layout(document);
+    }
+    Workbench workbench(std::move(layout), plugins);
+    editors::add_editors(workbench);
+    bench = &workbench;
+    editors::Studio studio(workbench, std::move(domains));
+    studio.draws("document", animation_drawer(documents));
+    omui::RunOptions options;
+    if (const auto png = arguments.value("png")) {
+        options.headless = true;
+        options.png = mcpplibs::os::fs::from_utf8(*png);
+    }
+    // How the window runs: the options omui's own programs take, for a run that is measured on a real screen.
+    if (arguments.value("gpu")) options.gpu = arguments.flag("gpu");
+    if (const auto position = arguments.value("position")) {
+        int x = 0, y = 0;
+        const auto comma = position->find(',');
+        if (comma == std::string::npos || std::from_chars(position->data(), position->data() + comma, x).ec != std::errc{} ||
+            std::from_chars(position->data() + comma + 1, position->data() + position->size(), y).ec != std::errc{}) {
+            err << std::format("mstudio open: `--position {}` is X,Y in the screen's coordinates (`--position 1920,0`)\n", *position);
+            return 2;
+        }
+        options.position = std::array<int, 2>{x, y};
+    }
+    if (const auto name = arguments.value("agent_name")) options.agent_name = *name;
+    if (const auto directory = arguments.value("agent_dir")) options.agent_dir = mcpplibs::os::fs::from_utf8(*directory);
+    if (const auto frames = arguments.value("frames")) {
+        int count = 0;
+        if (std::from_chars(frames->data(), frames->data() + frames->size(), count).ec != std::errc{} || count < 1) {
+            err << std::format("mstudio open: `--frames {}` is a count of frames, at least 1\n", *frames);
+            return 2;
+        }
+        options.frames = count;
+    }
+    if (const auto profile = arguments.value("profile")) options.profile = mcpplibs::os::fs::from_utf8(*profile);
+    omui::AppSpec spec;
+    spec.id = "dev.meng.studio";
+    spec.title = "Meng Studio";
+    spec.size = {1280, 800};
+    spec.view = [&studio] { return editors::window(studio); };
+    spec.setup = [&studio](omui::Runtime& runtime) { editors::attach(studio, runtime); };
+    spec.teardown = [&studio](omui::Runtime& runtime) { editors::detach(studio, runtime); };
+    const int code = omui::run(std::move(spec), options);
+    out << std::format(R"({{"dir":{},"domain":{},"exit":{}}})", mlibs::json::quote(mcpplibs::os::fs::utf8(std::filesystem::absolute(dir))),
+                       mlibs::json::quote(studio.domain()), code)
+        << '\n';
+    return code;
+}
+
+}  // namespace mstudio::cli

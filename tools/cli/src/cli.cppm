@@ -7,6 +7,7 @@ export module mstudio.cli;
 
 export import :catalog;  // its commands (mstudio.ops.xdef.ts)
 import omui.cli;
+import openas;
 import std;
 export import meng.agent;
 
@@ -39,5 +40,13 @@ namespace mstudio::cli {
 
 // mstudio design sync (design.cpp): Live Design's history (.omui/design) carried into git as design/<branch>.
 int design_sync(const std::filesystem::path& app, bool json, std::ostream& out, std::ostream& err);
+// mstudio open (open.cpp): the workbench's window on a project's directory, until it closes.
+int open_workbench(const meng::agent::Arguments& arguments, std::ostream& out, std::ostream& err);
+// mstudio plugin new | check | dev (plugin.cpp): a plugin's first files; the suite on a plugin's directory, a record a
+// case; the plugin served at an endpoint while it is written, reloaded on a change of its files, its state kept.
+// An agent that runs `plugin new` is the plugin's author, whatever `--author` says (the design 2026-12-20 §13.8).
+int plugin_new(const meng::agent::Arguments& arguments, const openas::Actor& actor, std::ostream& out, std::ostream& err);
+int plugin_check(const meng::agent::Arguments& arguments, std::ostream& out, std::ostream& err);
+int plugin_dev(const meng::agent::Arguments& arguments, std::ostream& out, std::ostream& err);
 
 }  // namespace mstudio::cli

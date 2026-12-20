@@ -2,7 +2,11 @@
 
 [workspace]
 members = [
+    "modules",
     "modules/designer",
+    "modules/modules/assets",
+    "modules/modules/editors",
+    "modules/modules/plugin/cts",
     "modules/workspace",
     "tools/cli",
     "tools/devhost",

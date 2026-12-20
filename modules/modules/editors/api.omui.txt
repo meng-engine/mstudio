@@ -1,0 +1,85 @@
+== mstudio.editors
+export import omui.view;
+export import mstudio;
+namespace mstudio::editors {
+  struct Snapshot {
+    struct Node {
+      std::string kind;
+      std::map<std::string, std::string> values;
+    };
+    std::map<std::string, Node> nodes;
+  };
+  struct Difference {
+    enum class Kind : std::uint8_t { added, removed, retyped, changed };
+    std::string address;
+    Kind kind = Kind::changed;
+    std::string property, before, after;
+  };
+  [[nodiscard]] std::vector<Difference> differences(const Snapshot& before, const Snapshot& after);
+  struct Drawing {
+    const mrender::DisplayList* list = nullptr;
+    double width = 0, height = 0;
+    mrender::Color background;
+    std::function<std::expected<void, std::string>(mlibs::rhi::Device& device, mlibs::rhi::Texture colour, mlibs::rhi::Texture depth, std::uint32_t width, std::uint32_t height)> world;
+  };
+  using Drawer = std::function<std::expected<Drawing, std::string>(std::string_view of, double time)>;
+  class Studio {
+    Studio(Workbench& workbench, std::vector<meng::agent::Subject*> domains, openas::Actor person = {…});
+    ~Studio();
+    Studio(const Studio&) = delete;
+    Studio& operator=(const Studio&) = delete;
+    struct Reply {
+      bool done = false;
+      std::string data, code, text;
+    };
+    Reply ask(std::string_view request);
+    [[nodiscard]] Workbench& workbench() noexcept;
+    [[nodiscard]] meng::agent::SubjectSession& session() noexcept;
+    [[nodiscard]] std::vector<meng::agent::Subject*> subjects() const;
+    void share(const Governance& governance);
+    [[nodiscard]] std::map<std::string, std::string> sources();
+    [[nodiscard]] std::string domain() const;
+    [[nodiscard]] std::expected<Snapshot, std::string> snapshot();
+    void mark();
+    [[nodiscard]] std::vector<Difference> since_mark();
+    [[nodiscard]] std::string person() const;
+    [[nodiscard]] std::expected<std::shared_ptr<const mrender::raster::Surface>, std::string> picture(std::string_view of, double time, double scale, std::string_view subject = {…});
+    [[nodiscard]] mrender::ImageRef image(std::string_view area, mrender::ImageStore& store, const std::shared_ptr<const mrender::raster::Surface>& picture);
+    void draws(std::string_view subject, Drawer drawer);
+    [[nodiscard]] std::expected<Drawing, std::string> drawing(std::string_view of, double time);
+    omui::Signal<std::string> layout = omui::signal<std::string>("");
+    omui::Signal<std::map<std::string, std::string>> states = omui::signal<std::map<std::string, std::string>>({…});
+    omui::Signal<std::vector<std::string>> selection = omui::signal<std::vector<std::string>>({…});
+    omui::Signal<std::uint64_t> state = omui::signal<std::uint64_t>(0);
+    omui::Signal<std::uint64_t> plugins = omui::signal<std::uint64_t>(0);
+    omui::Signal<std::uint64_t> domains = omui::signal<std::uint64_t>(0);
+    omui::Signal<std::string> policy = omui::signal<std::string>("");
+    omui::Signal<std::vector<omui::PresenceMark>> presence = omui::signal<std::vector<omui::PresenceMark>>({…});
+    [[nodiscard]] std::vector<omui::PresenceMark> presence_at(std::string_view address) const;
+    [[nodiscard]] std::vector<omui::PresenceMark> presence_in(std::string_view of) const;
+    void refresh(std::string_view operation = {…});
+    void serve(omui::Services& services);
+    void unserve();
+    [[nodiscard]] omui::Element plugin_view(const Area& area);
+    struct Impl;
+  };
+  using EditorView = std::function<omui::Element(Studio& studio, const Area& area)>;
+  void add_editors(Workbench& workbench);
+  [[nodiscard]] EditorView view_of(std::string_view editor);
+  [[nodiscard]] omui::Element outline(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element canvas(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element preview(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element properties(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element timeline(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element operations(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element source(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element history(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element participants(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element activity(Studio& studio, const Area& area);
+  [[nodiscard]] omui::Element assets(Studio& studio, const Area& area);
+  [[nodiscard]] Layout first_layout(std::string_view document);
+  [[nodiscard]] omui::Element window(Studio& studio);
+  void attach(Studio& studio, omui::Runtime& runtime);
+  void detach(Studio& studio, omui::Runtime& runtime);
+  [[nodiscard]] std::string id_of(std::string_view address);
+}
