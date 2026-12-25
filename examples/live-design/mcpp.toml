@@ -41,18 +41,18 @@ kind = "bin"
 main = { from = "omui.entry.player/closure" }  # the components its scripts name (build.mcpp: closure(), B7b)
 
 [dependencies]
-omui.entry.player = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef" }
+omui.entry.player = { git = "https://github.com/meng-engine/omui", rev = "c8aea1b55ab1cb255908c72813004e184650637d" }
 
 # Its build program (build.mcpp): the page on the Web (omui build --web).
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "c8aea1b55ab1cb255908c72813004e184650637d", host-module = true }
 
 [dev-dependencies]
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # mlibs.stats: an edit's p95
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "af0b684dbcb24061cc04e163ede149a7930e8cdf" }  # mlibs.stats: an edit's p95
 mcpplibs.mtest     = "0.11.7"
 mcpplibs.os        = "0.4.23"
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "253b22cf29efc1bc31fe3d88cc171c83502d2eda" }
-omui.player = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "f0db336e05a6a66827c82e29d286b509516493fe" }
+omui.player = { git = "https://github.com/meng-engine/omui", rev = "c8aea1b55ab1cb255908c72813004e184650637d" }
 mstudio.designer = { path = "../../modules/designer" }
-omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef" }
-omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef" }
+omui.lang.js = { git = "https://github.com/meng-engine/omui", rev = "c8aea1b55ab1cb255908c72813004e184650637d" }
+omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "c8aea1b55ab1cb255908c72813004e184650637d" }
