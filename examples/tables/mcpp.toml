@@ -1,0 +1,46 @@
+# mstudio.example.tables — a service plugin to begin from (the plan 2026-12-21's PL1): a project's CSV tables edited in
+# any editor of the workbench, served by a program of its own over the agent kernel's protocol. The library is the
+# subject, the program serves it over its standard streams, the plugin's directory is this one: its manifest, its catalog.
+[package]
+namespace   = "mstudio.example"
+name        = "tables"
+version     = "0.1.0"
+description = "A service plugin for Meng Studio: a project's CSV tables as a designed subject, in a program of its own"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows"]
+repo        = "https://github.com/meng-engine/mstudio"
+
+[package.metadata.openmui]
+id = "org.openmui.tables"
+title = "Tables"
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "product: an example's program, and the plugin it is"
+kind = "app"
+agent = "subject"  # `tables`: its catalog tables.ops.xdef.ts
+
+[targets.mstudio-example-tables]
+kind = "lib"
+
+[targets.tables]
+kind = "bin"
+main = "src/main.cpp"
+
+[build]
+sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
+
+[dependencies]
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }
+openlifa.openas = "0.2.8"
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # mlibs.hash: the tables' state
+mcpplibs.os     = "0.4.23"
+
+[dev-dependencies]
+mcpplibs.mtest  = "0.11.7"
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }  # the subject's contract, and its design's
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mstudio = { path = "../../." }
+"mstudio.project" = { path = "../../modules/project" }  # the tables in the workbench's window
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
+"mstudio.plugin.cts" = { path = "../../modules/plugin/cts" }

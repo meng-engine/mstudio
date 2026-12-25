@@ -34,6 +34,7 @@ struct Session {
     std::filesystem::path directory;          // where it runs (an empty one of its own)
     std::vector<std::string> tools;           // claude's --allowedTools
     std::vector<std::string> extra;           // more of the agent's arguments (an MCP configuration)
+    std::vector<std::pair<std::string, std::string>> variables;  // set for it (the PATH a tool is on)
     std::chrono::seconds timeout{600};
 };
 struct Reply {
@@ -144,6 +145,30 @@ struct ColdStart {
 };
 // The set tests/eval/coldstart/SET.coldstart.xdef.json.
 [[nodiscard]] int cold_start(const std::filesystem::path& root, std::string_view set, const ColdStart& options);
+
+// ---- film (EV1: the same short animations asked of a fresh agent with each tool)
+
+struct FilmTask {
+    std::string tool = "hanim";     // a name of the set's `tools`
+    std::vector<std::string> only;  // these tasks (none: every one)
+    std::string agent = "claude";
+    int trials = 1;
+    bool dry_run = false;           // the records printed, not appended to film.eval.xdef.jsonl
+    bool keep = false;              // leave each trial's directory
+};
+// The set tests/eval/film/SET.filmtask.xdef.json, with one of its tools.
+[[nodiscard]] int film(const std::filesystem::path& root, std::string_view set, const FilmTask& options);
+
+// ---- exact (EV9: a tool's pictures of a scene whose right picture is known)
+
+struct Exact {
+    std::filesystem::path frames;   // its PNG files, a frame each in the order of their names
+    std::string scene = "disc";     // disc or needle
+    std::string tool = "hanim";     // whose they are, for the row
+    int rate = 30;
+    bool dry_run = false;           // the row printed, not appended to exact.eval.xdef.jsonl
+};
+[[nodiscard]] int exact(const std::filesystem::path& root, const Exact& asked);
 
 // ---- hot-reload (W2: save to screen ≤ 100 ms at p95)
 

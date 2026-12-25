@@ -1,0 +1,62 @@
+# mstudio.editors — Meng Studio's generic editors and the workbench's window (the design 2026-12-20 §7, §8; the plan's
+# S4, E1–E7): editor types driven by the design service's facets, for any domain that implements meng.agent.design@1
+# — the outline, the preview — each a view of omui reading the facets as an agent reads them and changing a design
+# only by requests of the catalogs, through the person's session. The window lays the workbench's layout out.
+[package]
+namespace   = "mstudio"
+name        = "editors"
+version     = "0.1.0"
+description = "Meng Studio's generic editors (outline, preview, …) over the design service, and the workbench's window"
+license     = "Apache-2.0"
+repo        = "https://github.com/meng-engine/mstudio"
+
+[package.metadata.openmui]
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity); the design's §19
+separate = "dependency: the editors draw with omui, which the core (`mstudio`) does not take: a workbench held headless needs none of them"
+kind = "tool"
+reexports = ["omui.core", "meng.agent"]  # what its interface re-exports (lint module-closure; mstudio is its family): `authority_for` answers meng.agent.remote's Authority
+agent = { library = "what it shows and changes is the workbench's and the domains' catalogs and facets, through the person's session: an agent asks the same requests" }
+
+[targets.mstudio-editors]
+kind = "lib"
+
+[build]
+sources = ["src/*.cppm", "src/*.cpp"]
+
+[dependencies]
+mstudio = { path = "../../." }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e", features = ["remote"] }  # the workbench shared with other machines (authority_for, share.cpp)
+openlifa.openas = "0.2.8"
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112", default-features = false, features = ["view"] }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112", features = ["palette"] }  # buttons, tabs; the commands' palette and keys
+omui.theme = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # the window's look: neutral, compact
+omui.ui.curve = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # the curve editor (`curves`)
+omui.ui.timeline = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # the dope sheet (`keys`)
+omui.ui.manipulate = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # the boxes moved by hand over the preview
+omui.ui.canvas = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # its camera: where a preview looks (world::Camera)
+omui.ui.graph = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # a plugin's view names `graph_editor` (a state machine's designer)
+omui.ui.viewport = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # the 3D viewport (`viewport`)
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mlibs.i18n = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # the editors' catalogs (words.cpp)
+"mlibs.i18n.cldr" = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # … and the languages' own rules
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # mlibs.base64: a picture's bytes in JSON; mlibs.trace: the console's trace
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a", default-features = false }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # the form a node has itself, in a viewport
+mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # a world drawn on the window's device (Drawing::world)
+omui.viewdoc = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # a script plugin's view document, as the window's elements
+mlibs.layout = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # the lengths of the window's bar
+omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # … its declaration (`defineView`) evaluated
+mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # … by mlibs.ts, in a window and in a page
+mcpplibs.os    = "0.4.23"
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.7"
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
+sunrisepeak.hanim = { git = "https://github.com/Sunrisepeak/hanim", rev = "03e974376ea0ecce2d51db7ed083dfdb05ebf524" }  # pictures_test: a window on its own time (hanim::Clock)
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }
+# editors_test: an interface opened in the same editors (the design's §20 item 16).
+omui.agent = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
+# editors_test: the asset browser over a project's assets.
+mstudio.assets = { path = "../assets" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mcpplibs.os = "0.4.23"

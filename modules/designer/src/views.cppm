@@ -113,58 +113,6 @@ inline Element board_view(Size window, std::string_view brief, const std::vector
     return board;
 }
 
-// The code beside what it changed (§2.12.2, 代码与画面的联系): the lines an
-// edit changed — what was there, what is there now — on a card next to the
-// first node it changed.
-inline Element code_card_view(Size window, Rect near, std::string_view place, std::string_view before, std::string_view after) {
-    const float width = std::min(380.0f, window.width - 16.0f);
-    const float x = std::clamp(near.x, 8.0f, std::max(8.0f, window.width - width - 8.0f));
-    float y = near.y + near.height + 6.0f;
-    if (y + 96.0f > window.height) y = std::max(8.0f, near.y - 102.0f);
-    std::vector<Element> lines{text({.text = std::string(place), .style = "caption", .color = Fill(std::string(muted)), .wrap = false, .max_lines = 1})};
-    const auto add = [&](std::string_view block, std::string_view mark, std::string_view colour) {
-        std::size_t shown = 0;
-        for (const auto line : std::views::split(block, '\n')) {
-            const std::string_view words(line.begin(), line.end());
-            if (words.empty() && block.empty()) break;
-            if (++shown > 3) {
-                lines.push_back(text({.text = "  …", .style = "code", .color = Fill(std::string(colour))}));
-                break;
-            }
-            lines.push_back(text({.text = std::format("{} {}", mark, words), .style = "code", .color = Fill(std::string(colour)), .wrap = false, .max_lines = 1}));
-        }
-    };
-    add(before, "-", "#fca5a5");
-    add(after, "+", "#86efac");
-    return stack({.width = window.width, .height = window.height},
-                 {column({.id = "card", .width = width, .padding = 8, .gap = 2, .background = Fill(std::string(glass)), .radius = 8, .shadow = "md",
-                          .translate_x = x, .translate_y = y, .label = "The code this change wrote"},
-                         std::move(lines))});
-}
-
-// A committed edit's mark (work presentation, D-283): a ring around each node it added or changed, for a moment — over
-// the application, taking no pointer.
-inline Element feedback_view(Size window, std::span<const Rect> boxes) {
-    std::vector<Element> rings;
-    for (std::size_t at = 0; at < boxes.size(); ++at) {
-        const Rect& around = boxes[at];
-        rings.push_back(box({.id = std::format("ring{}", at), .width = around.width + 8, .height = around.height + 8, .border_color = "accent",
-                             .border_width = 2, .radius = 6, .translate_x = around.x - 4, .translate_y = around.y - 4}));
-    }
-    Element over = stack({.width = window.width, .height = window.height}, std::move(rings));
-    over.prop("pointer_events", Prop<std::string>(std::string("none")));
-    return over;
-}
-
-// A film's caption (design.film): what the step was, at the bottom — within the window, two lines at most (a step's
-// raw words, a property's JSON, are longer than the window is wide).
-inline Element caption_view(Size window, std::string words) {
-    return column({.width = window.width, .height = window.height, .padding = 14, .justify = "end", .align = "center"},
-                  {box({.id = "caption", .padding = Edges(8.0f, 14.0f), .background = Fill(std::string(glass)), .radius = 10, .label = words},
-                       {text({.text = words, .style = "label", .color = Fill(std::string(ink)), .align = "center", .wrap = true, .max_lines = 2,
-                              .max_width = std::max(0.0f, window.width - 56.0f)})})});
-}
-
 // The timeline (D-151 §2.14): the design's history and its time in one
 // picture — a lane for each branch, its commits placed by when they were
 // made (one column each), each with its picture when it has one.

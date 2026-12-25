@@ -29,8 +29,12 @@ export default defineOps({
     {
       name: "design.pace",
       effect: "reversible",
-      summary: "How fast the design steps are seen: their presentation's time scaled (0.25 … 4; 2 is twice as fast, 0.5 slower for a person to follow); the person's own motion level still holds",
-      params: [{ name: "pace", type: "number", doc: "1 as made; 0.25 to 4" }],
+      summary: "How the design's changes are seen: place by place or only the result, their presentation's time scaled (0.25 … 4; 2 is twice as fast), or all of it now; the person's own motion level still holds",
+      params: [
+        { name: "pace", type: "number", doc: "1 as made; 0.25 to 4", optional: true },
+        { name: "show", type: "string", doc: "steps (place by place, at leisure), faster, or result; steps where a window is shown when not said", optional: true },
+        { name: "newest", type: "bool", doc: "what is not shown yet, shown now as one transition", optional: true },
+      ],
       result: "json",
       cost: "instant",
       undo: "design.pace with the pace it answered before",
@@ -38,9 +42,42 @@ export default defineOps({
     {
       name: "design.sources",
       effect: "read",
-      summary: "The scripts the application is made of: each one's path, language and the text it runs now (edited, or its file's), and the modules they import",
+      summary: "The scripts the application is made of: each one's path, language, the text it runs now (edited, or its file's) and that text's `hash`, and the modules they import",
       result: "json",
       cost: "bounded",
+    },
+    {
+      name: "design.changes",
+      effect: "read",
+      summary: "What the design changed since its files were last written (design.commit, design.discard or a save begin it anew), oldest first: each step's `id`, who, in what words, which file and line, how many lines in and out, its `hunks`, the node it is seen at, when and its commit; and each file's net lines against what is on disk",
+      params: [
+        { name: "limit", type: "integer", doc: "the newest so many steps (50 when absent)", optional: true },
+        { name: "actor", type: "string", doc: "one participant's only: \"agent:ada\"", optional: true },
+      ],
+      result: "json",
+      cost: "bounded",
+    },
+    {
+      name: "design.changes.revert",
+      effect: "reversible",
+      summary: "Takes one step of design.changes back, what came after it kept, as a step of its own; refused (`stale`) where later steps changed the same lines",
+      params: [
+        { name: "step", type: "integer", doc: "the step's `id` (design.changes)" },
+      ],
+      result: "json",
+      cost: "bounded",
+      undo: "design.changes.revert the step it made, or design.discard",
+    },
+    {
+      name: "design.changes.window",
+      effect: "reversible",
+      summary: "Opens (or, `open: false`, closes) the window of changes beside the application: the steps of design.changes on one side, the chosen step's lines on the other; refused on a host with one window",
+      params: [
+        { name: "open", type: "boolean", doc: "false closes it (opens when absent)", optional: true },
+      ],
+      result: "json",
+      cost: "bounded",
+      undo: "design.changes.window {open: false}",
     },
     {
       name: "design.api",
@@ -64,10 +101,14 @@ export default defineOps({
     {
       name: "design.edit",
       effect: "reversible",
-      summary: "Runs new text as a script, at once, its state kept: the semantic changes it made and how long it took — or its problems, with their lines, and nothing changed. The edit stays until design.commit writes it to the file or design.discard drops it",
+      summary: "Runs new text as a script, at once, its state kept: the semantic changes it made, how long it took, the node it is seen at (`node`) and the running text's `hash` — or its problems, with their lines, and nothing changed. A whole `text` made from one that is another by now is merged with what changed since (`merged`), or refused (`stale`) where both changed the same lines; nothing of another's is written over. The edit stays until design.commit writes it to the file or design.discard drops it",
       params: [
         { name: "path", type: "string", doc: "a script or a module it imports, as design.sources names it" },
-        { name: "text", type: "string", doc: "its whole new text" },
+        { name: "text", type: "string", doc: "its whole new text", optional: true },
+        { name: "find", type: "string", doc: "in place of `text`: one stretch of it, there exactly once, put anew by `put` (its line breaks are kept)", optional: true },
+        { name: "put", type: "string", doc: "what stands where `find` was", optional: true },
+        { name: "from", type: "string", doc: "with `text`: the `hash` of the text it was made from (design.sources, or an answer); without it, the text the caller last had", optional: true },
+        { name: "over", type: "bool", doc: "put it in also where another changed the same place since you read it (they are told)", optional: true },
         { name: "say", type: "string", doc: "what the step does, in words: its commit's message, its caption in the film and the replay (what it did, mechanically, when absent)", optional: true },
       ],
       result: "json",
@@ -81,6 +122,7 @@ export default defineOps({
       params: [
         { name: "node", type: "node", doc: "a node a script built" },
         { name: "props", type: "json", doc: "{name: value} as its contract names them (snapshot, design.api); null takes one out" },
+        { name: "over", type: "bool", doc: "put it in also where another changed the same place since you read it (they are told)", optional: true },
         { name: "say", type: "string", doc: "what the step does, in words: its commit's message, its caption in the film and the replay (what it did, mechanically, when absent)", optional: true },
       ],
       result: "json",
@@ -95,6 +137,7 @@ export default defineOps({
         { name: "parent", type: "node", doc: "the node whose builder call gets the child" },
         { name: "code", type: "string", doc: "the element: text({ id: \"help\", text: \"Help\" })" },
         { name: "index", type: "integer", doc: "before the child at this index (last when absent)", optional: true },
+        { name: "over", type: "bool", doc: "put it in also where another changed the same place since you read it (they are told)", optional: true },
         { name: "say", type: "string", doc: "what the step does, in words: its commit's message, its caption in the film and the replay (what it did, mechanically, when absent)", optional: true },
       ],
       result: "json",
@@ -107,11 +150,24 @@ export default defineOps({
       summary: "Takes a node's builder call out of the list of children it is in (with its comma, and its line when it had one); run as design.edit runs an edit. A node built outside a list (a function's result, a condition) is refused: edit the code around it",
       params: [
         { name: "node", type: "node", doc: "a node a script built" },
+        { name: "over", type: "bool", doc: "put it in also where another changed the same place since you read it (they are told)", optional: true },
         { name: "say", type: "string", doc: "what the step does, in words: its commit's message, its caption in the film and the replay (what it did, mechanically, when absent)", optional: true },
       ],
       result: "json",
       cost: "bounded",
       undo: "design.insert its code again, or design.discard",
+    },
+    {
+      name: "design.steps",
+      effect: "reversible",
+      summary: "Several changes of their own as one request: all tried first — one that does not hold refuses them all, nothing changed — then in effect at once, a commit each",
+      params: [
+        { name: "steps", type: "json", doc: "[{say?, edit: {path, text, from?} | {path, find, put}, set: {node, props}, insert: {parent, code, index?}, remove: {node}}]: each step one of edit, set, insert or remove, written as its own verb writes it" },
+        { name: "over", type: "bool", doc: "put them in also where another changed the same places since you read them (they are told)", optional: true },
+      ],
+      result: "json",
+      cost: "bounded",
+      undo: "design.changes.revert its steps, or design.discard",
     },
     {
       name: "design.preview",
@@ -184,6 +240,7 @@ export default defineOps({
         { name: "fps", type: "integer", doc: "frames a second, 1 … 60 (30; the script's when it says)", optional: true },
         { name: "seconds", type: "number", doc: "a step's time on screen where the script does not say, 0.2 … 10 (1.5)", optional: true },
         { name: "script", type: "path", doc: "the film's script, edited (.omui/design/film/<branch>.film.xdef.json)", optional: true },
+        { name: "replay", type: "path", doc: "film a replay instead (replay@1, as design.history.export writes it and the subject `replay` edits it): played by the Replayer the page plays it with, in a twin of the application as it ships, so each frame is the page's at that moment; the frames go beside it (<name>.film) unless `out` says", optional: true },
       ],
       result: "json",
       cost: "heavy",
@@ -299,6 +356,22 @@ export default defineOps({
       undo: "design.history.revert to HEAD~1",
     },
     {
+      name: "design.history.offer",
+      effect: "reversible",
+      summary: "Offline edits offered back: texts made elsewhere — a participant's edits while it was offline — as a branch of their own (`offline/<actor>/<name>`) at the commit they were made from; HEAD stays, and a merge from that branch takes them in",
+      params: [
+        { name: "base", type: "string", doc: "the commit the texts were made from (the head when the participant left)" },
+        { name: "texts", type: "json", doc: "each source's path to its text: the state made offline, whole" },
+        { name: "name", type: "string", doc: "the branch's last word (`edits` when absent)", optional: true },
+        { name: "message", type: "string", optional: true },
+      ],
+      result: "json",
+      cost: "bounded",
+      undo: "none: a branch of its own; design.history.merge takes it in",
+      examples: [{ op: "design.history.offer", base: "main~1", texts: { "ui/main.ts": "…" }, name: "train" }],
+      next: [{ why: "take the offline edits in", request: { op: "design.history.merge", from: "offline/agent-ada/edits" } }],
+    },
+    {
       name: "design.history.tag",
       effect: "reversible",
       summary: "A name for a commit (the last on the branch designed on when absent): a state to come back to or to show",
@@ -343,17 +416,6 @@ export default defineOps({
       summary: "Each expectation read against the interface as it is now: holds or not, the nodes found with their name, value and states, and for a node that did not do what was expected, what the last press on it came to (the recorder)",
       result: "json",
       cost: "bounded",
-    },
-    {
-      name: "design.feedback",
-      effect: "reversible",
-      summary: "Whether a committed edit is marked where it changed (work presentation, D-283): a ring for a moment around each node it added or changed, and an agent's mark moved to the first — over the application, never delaying the edit's own frame; edits coming fast and less motion keep only the mark. On by default; asked with no `on`, says whether it is",
-      params: [
-        { name: "on", type: "bool", doc: "on (true) or off (false)", optional: true },
-      ],
-      result: "json",
-      undo: "design.feedback with `on` as it was (its answer says it)",
-      cost: "instant",
     },
     {
       name: "design.handover",
@@ -422,12 +484,21 @@ export default defineOps({
     },
     {
       name: "change-in-the-smallest-form",
-      summary: "Set a property, insert a part, remove it: each a step the person can follow",
-      doc: "Change in the smallest form that says it: `design.set`, `design.insert` and `design.remove` act on one node and edit the TypeScript where the node was built, laid out like the code around it; `design.edit` with a whole text is for a change that is structural or a node that was not built in a list of children. A text that does not run is refused with its way out, and nothing changes. Each step is presented (written in, grown, dissolved) so the person can follow; `design.pace` sets how fast. What each verb did is in its answer: the semantic changes, the time and the lines it changed. The pixels after are `ui.capture`'s, by the same renderer as on screen, and an edit is on screen the frame after its answer (omui's designer slot suite, omui.player.cts, case designer.edit.frame).",
+      summary: "Set a property, insert a part, remove it: the TypeScript edited where the node was built",
+      doc: "Change in the smallest form that says it: `design.set`, `design.insert` and `design.remove` act on one node and edit the TypeScript where the node was built, laid out like the code around it; `design.edit` with a whole text is for a change that is structural or a node that was not built in a list of children. A text that does not run is refused with its way out, and nothing changes. Nothing is asked for showing it: what changed is shown to the person place by place (`design.pace` says how). What each verb did is in its answer: the semantic changes, the time and the lines it changed. The pixels after are `ui.capture`'s, by the same renderer as on screen, and an edit is on screen the frame after its answer (omui's designer slot suite, omui.player.cts, case designer.edit.frame).",
       steps: [
         { op: "design.set", node: "main/title", props: { text: "Your subscription" }, say: "the title, said to the person" },
         { op: "design.insert", parent: "main", code: "text({ id: \"help\", text: \"Help\" })", say: "a line of help" },
         { op: "design.remove", node: "main/help", say: "the help line, not wanted" },
+      ],
+    },
+    {
+      name: "design-beside-others",
+      summary: "Several design at once: each change is put in by its place, and nothing of another's is written over unsaid",
+      doc: "A change is put in by place — a property of a component, an item of a list, a definition — so what others changed elsewhere stays, in the same line or the same list. Where another changed the same place since you read it, nothing is written and the answer says who, from what to what, when and why: leave it, send the change again with `over: true` (they are told), or ask the person. `ui.claims` shows where each is working and `ui.claim` holds a part for a while; an answer's `told` says what was put over yours, or that a definition you use changed. A text two made together runs first in a stand-in: it must run and keep what each expects (`design.expect`).",
+      steps: [
+        { op: "design.sources" },
+        { op: "design.set", node: "main/title", props: { text: "Your plan" }, over: false },
       ],
     },
     {

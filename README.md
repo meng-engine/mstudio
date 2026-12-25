@@ -1,79 +1,46 @@
 # Meng Studio
 
-Live Design's product: the application is its own designer, people and several agents work on one design, and its course replays as a work.
+People and agents design one project together, an application, an animation, a film or a world, and the work itself plays back and becomes a film.
 
-No picture of its own yet: its course is shown by the system's page in [meng-engine/site](https://github.com/meng-engine/site), designed live by an agent.
+![The window on the film One Dot: its shots on the canvas, the properties of what is chosen, and three agents at work, each marked where they are](media/window.webp)
+
+1. **Code is everything. Everything is code.** An interface, a film and its sound, the studio's own status bar: each is source in the project. What a hand drags is written into the same code.
+2. **Live design, all in one.** What runs is the canvas: a change is on screen in the next frame, its state kept. The making plays back as a film.
+3. **Agents do it. You review it.** Agents write the code, each under its own name. You see it happen, mark what should be otherwise, decide, and take back what you like.
 
 ## Signature features
 
 | Feature | Label | Evidence |
 |---|---|---|
-| The application is its own designer: an agent sends TypeScript or `design.*` operations and the edit is on screen the frame after its answer | preview | [designer_test](modules/designer/tests/designer/designer_test.cpp), [slot_test](modules/designer/tests/designer/slot_test.cpp) |
-| The design's history is git's: commit, branch, switch, merge line by line, diff, tag, revert — nothing lost | preview | [designer_test](modules/designer/tests/designer/designer_test.cpp) |
-| Previews and a variants board in stand-ins: their pictures and changes, the application untouched until one is taken | preview | [designer_test](modules/designer/tests/designer/designer_test.cpp) |
-| The course replays as a work: the history as a captioned film (`mstudio design film`) | preview | [cli](tools/cli/README.md) |
-| A settings page designed live by an agent, checked against the person's expectations | stable | [live_design_test](examples/live-design/tests/live_design_test.cpp) |
+| The application is its own designer: an agent sends TypeScript or operations, and the edit is on screen the frame after its answer | preview | [designer_test](modules/designer/tests/designer/designer_test.cpp) |
+| A project is code and data in one layout, whatever it is of, made by one command | preview | [project_test](apps/mstudio/tests/cli/project_test.cpp), [One Dot](examples/one-dot) |
+| People and several agents at once: each act seen as it is done, decided, and taken back by its author | preview | [workbench_test](tests/workbench_test.cpp), [acceptance_test](apps/mstudio/tests/cli/acceptance_test.cpp) |
+| The work becomes a film, played again from its record in any size, theme and language | preview | [work-films](docs/work-films.md) |
+| Every editor is a plugin, built in, a script or a program of its own, held to its effects and budget | preview | [plugins](modules/plugins/README.md), [service_test](tests/service_test.cpp) |
 
 ## Start
 
-```toml
-[dependencies]
-mstudio.player = { git = "https://github.com/meng-engine/mstudio", rev = "…" }  # the commit the train names; then `omui dev` finds it
+```sh
+mstudio new hello                 # a project whose film renders as it is
+mstudio open --dir hello          # its window: for you, and for every agent that joins
+mstudio render --dir hello        # hello/out/film.webm: the same bytes from the same code
+mstudio agent call hello '{"op":"subjects"}' --actor agent:ada    # an agent joins under its own name
 ```
 
-The example's application as the agent starts it — saved while the window is open, it shows at once and the count stays:
+## Layout
 
-<!-- code: examples/live-design/design/start.ts#counter -->
-```ts
-import { signal, fmt, column, text, button, mount } from "openmui";
-
-const clicks = signal(0);
-
-export const App = () =>
-  column({ padding: 24, gap: 12 }, [
-    // The page's heading too (role and level): its document's h1 on the Web, a reader's first heading.
-    text({ text: "Hello from subscription", style: "title", role: "heading", level: 1 }),
-    text({ id: "count", text: fmt("Clicked {} times", clicks), style: "heading" }),
-    button({ id: "click", text: "Click me", variant: "primary", onActivated: () => clicks.update((n: number) => n + 1) }),
-  ]);
-
-mount("main", App());
-```
+| Directory | What it holds |
+|---|---|
+| [src](src) | The core, without an interface: plugins, layout, the workbench and its history |
+| [modules](modules) | Editors, designer, projects, assets, vector, parts, script plugins ([each](docs/packages.md)) |
+| [apps](apps) | The command `mstudio`, the page, the development player and host |
+| [docs](docs) | [The design](docs/design.md), the workbench in depth, the command |
+| [examples](examples), [tools](tools) | Projects to begin from; this repository's checks |
 
 ## Agent surface
 
-The designer's operations are `design.*` (MCP `design_*` under `mstudio mcp`), served in the application it is linked into at omui's agent endpoint; their names are part of the protocol ([design.ops.xdef.ts](modules/designer/design.ops.xdef.ts)). The command `mstudio` is the subject `mstudio` ([mstudio.ops.xdef.ts](tools/cli/mstudio.ops.xdef.ts)) behind the tool kernel: `describe`, `find`, every command an operation; `mstudio agent design.sources <app>` reaches a running application's design verbs.
-
-The workbench's plugins are made, checked and served from the same command (the design 2026-12-20 §16): `mstudio plugin new NAME --role view|domain|service` writes a script plugin that passes the suite as written — its manifest, its catalog, its code (a write that answers its `undo`, its state kept), an editor's view with explicit node ids, a domain's design, its cases; `mstudio plugin check DIR` runs the suite (`mstudio.plugin.cts`), a JSON record a case, exit 1 when one failed; `mstudio plugin dev DIR` serves it at an endpoint (`mstudio.plugin.<name>`), each change of its files reloading it with its state kept. A plugin an agent wrote names it (`author`): its operations beyond that agent's level are refused, saying so. Under `plugin dev` the plugin is a designed subject, `plugin` ([plugin.ops.xdef.ts](modules/plugin.ops.xdef.ts)): its files are its sources — `props` of a file gives its text and the request that writes it (`plugin.edit`), the plugin reloaded with its state kept, or the edit refused with nothing changed — kept in a history (`plugin.history.*`, under `.mstudio/history`); whoever edits it there is its author from then on, and enabling a plugin an agent wrote is a person's decision, shown its effects. A workbench area of a plugin's editor type draws the plugin's view document, its buttons the plugin's operations as the person's requests.
-
-## Packages
-
-| Package | Label | What it is |
-|---|---|---|
-| `mstudio` (this directory's `src/`) | preview | The core, without omui: plugins' manifests (`plugin@1`), the workbench's layout (`workbench@1`) and a plugin's cases (`cases@1`), declared with `mstudio/define`; a new plugin's template; the plugin host, the workbench and its catalog as the design's slices arrive ([design](docs/design.md)) |
-| [mstudio.plugin.cts](modules/modules/plugin/cts) | preview | The plugin suite: manifest, decided operations, commands headless, undo byte for byte, views' explicit ids, budget, state across a reload, the author's level, the plugin's cases, a domain's design; `mstudio plugin check` runs it |
-| [mstudio.editors](modules/modules/editors) | preview | The generic editors over the design service — the outline, the preview — and the workbench's window; `mstudio open` shows it on a project ([design](docs/design.md#the-editors-and-the-window-mstudioeditors)) |
-| [mstudio.designer](modules/designer) | preview | The designer: `design.*` and its catalog, the history, previews and variants, the timeline, the show; it fills omui's designer slot and passes its suite |
-| [mstudio.workspace](modules/workspace) | experimental | Live Design across domains: an interface's and an animation's documents in one workspace under one history |
-| [mstudio.cli](tools/cli) | preview | The command `mstudio`: `open`, `plugin new`, `plugin check`, `plugin dev`, `design sync`, `design film`, `agent`, `mcp` |
-| [mstudio.player](tools/player) | preview | The development player: omui's player with the designer linked (`mstudio-player --manifest DIR --dev`) |
-| [mstudio.devhost](tools/devhost) | stable | The development host for C++ applications (`mstudio-devhost --project DIR`) |
-| [mstudio.example.live_design](examples/live-design) | stable | A subscription settings page designed live by an agent ([examples](examples/README.md)) |
-
-Nothing below depends on it: its packages offer themselves in their manifests (`dev-player`, `dev-host`, `designer`, the `studio` toolkit) and `omui dev`, `omui build` and `meng` find them at run time (D-313). How: [docs/contributions.md](docs/contributions.md).
+One protocol serves a person's window, an agent's session and a command line: each request is decided and kept, and an edit answers its `undo`. Subjects: `workbench`, `project`, `design`, each domain's own, and `mstudio`, the command ([operations](apps/mstudio/mstudio.ops.xdef.ts)). `mstudio mcp` offers them as tools.
 
 ## Status
 
-Preview. The designer passes omui's designer slot suite on TypeScript (an edit on screen the frame after its answer, commit, discard, a refusal with its way out). The `mstudio.devhost` row is stable over a preview part (the designer's history verbs).
-
-### Known limitations
-
-- **The workbench is not built** (specialised): the multi-agent canvas, the history browser and the replay editor of D-151 and D-160 are not yet here.
-
-## In the system
-
-Layer 4, beside oweb: a product and the designer of every application on omui. It depends on [mlibs](https://github.com/meng-engine/mlibs) (the history, sources and replay formats of `meng.agent`), [hanim](https://github.com/Sunrisepeak/hanim) (the show's direction) and [omui](https://github.com/meng-engine/omui) (the designer slot, the player, the agent endpoint); adapters for the engine will depend on [meng](https://github.com/meng-engine/meng). Used by the [site](https://github.com/meng-engine/site), whose page carries the designer.
-
-## Licence
-
-Apache-2.0 (`LICENSE`).
+Preview; the page and parts are experimental ([docs/status.md](docs/status.md)). Layer 5: it depends on [magent](https://github.com/meng-engine/magent), [mrender](https://github.com/meng-engine/mrender), [hanim](https://github.com/Sunrisepeak/hanim), [omui](https://github.com/meng-engine/omui) and [meng](https://github.com/meng-engine/meng). Apache-2.0.
