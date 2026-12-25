@@ -27,10 +27,10 @@ teaser = "src/teaser.ts"  # fifteen seconds of it
 boards = { holds = "data", doc = "pictures of the stages it went through, oldest first" }
 
 [dev-dependencies]
-meng.cli = { git = "https://github.com/meng-engine/meng", rev = "196726a6508b7d9906b54ffcefe5f87e9d9769ab" }  # films as a subject: hanim's animations drawn, meng.video's cut
-sunrisepeak.hanim.studio = { git = "https://github.com/Sunrisepeak/hanim", rev = "93cb0f85c72580682dd60956612c2cfdd5ee2efd" }  # the shots designed where they are made
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "a15636c0bdc9d97be95da82190aff742fd7f4e30" }
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "a15636c0bdc9d97be95da82190aff742fd7f4e30" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "a15636c0bdc9d97be95da82190aff742fd7f4e30" }  # mlibs.testing: a scratch directory
+meng.cli = { git = "https://github.com/meng-engine/meng", rev = "f433d18ecb8eac9c9a146ea488f783b9cbe69079" }  # films as a subject: hanim's animations drawn, meng.video's cut
+sunrisepeak.hanim.studio = { git = "https://github.com/Sunrisepeak/hanim", rev = "219dfb95bc1d2e3f2f50da5fb0a79b08c7c8d603" }  # the shots designed where they are made
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }  # mlibs.testing: a scratch directory
 mcpplibs.os    = "0.4.23"
 mcpplibs.mtest = "0.11.7"
