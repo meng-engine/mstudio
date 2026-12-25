@@ -26,27 +26,27 @@ kind = "lib"
 sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "253b22cf29efc1bc31fe3d88cc171c83502d2eda" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "253b22cf29efc1bc31fe3d88cc171c83502d2eda" }
 openlifa.openas = "0.2.8"
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # mlibs.hash: sha256 names a block
-mlibs.delivery = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # blocks by hash and the resolver a release's pack shares (D-389)
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # images read and written as PNG
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # mlibs.hash: sha256 names a block
+mlibs.delivery = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # blocks by hash and the resolver a release's pack shares (D-389)
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # images read and written as PNG
 # The formats others own, dispatched (AS1): SVG drawings and Lottie animations mapped by hanim.visual (mlibs.svg's and
 # mlibs.lottie's models), glTF scenes read by mrender.asset; their pictures drawn by mrender's CPU renderer.
-sunrisepeak.hanim.visual = { git = "https://github.com/Sunrisepeak/hanim", rev = "03e974376ea0ecce2d51db7ed083dfdb05ebf524", features = ["svg", "lottie"] }
-mlibs.svg = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
-mlibs.lottie = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
-"mrender.asset" = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a" }
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a", default-features = false }
+sunrisepeak.hanim.visual = { git = "https://github.com/Sunrisepeak/hanim", rev = "1dcccd1fcba1bf63dc41791780fcb7b8f31d24f1", features = ["svg", "lottie"] }
+mlibs.svg = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
+mlibs.lottie = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
+"mrender.asset" = { git = "https://github.com/meng-engine/mrender", rev = "74f8947e703347a2c9e1ba34d6f895ac2768b7f6" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "74f8947e703347a2c9e1ba34d6f895ac2768b7f6", default-features = false }
 # Sound (AS4): a WAV file read, and what it says of time found, by mlibs.signal.
-mlibs.signal = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mlibs.signal = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
 mcpplibs.os     = "0.4.23"
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "253b22cf29efc1bc31fe3d88cc171c83502d2eda" }
 # The resolver's contract a release's pack keeps too (mlibs.delivery.resolver@1, WO5): the project's store held to it.
-mlibs.delivery = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3", features = ["cts"] }
-mlibs.text = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # Inter, installed beside the tests (a font imported)
+mlibs.delivery = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268", features = ["cts"] }
+mlibs.text = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # Inter, installed beside the tests (a font imported)

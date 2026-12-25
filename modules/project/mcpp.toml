@@ -36,25 +36,25 @@ content   = { sources = ["src/content/*.cppm", "src/content/*.cpp"], description
 views     = { sources = ["src/views/*.cppm", "src/views/*.cpp"], description = "the interfaces a project writes as data: the subject `view`" }
 
 [feature-deps.worlds]
-meng.runtime = { git = "https://github.com/meng-engine/meng", rev = "b029bcf9ed105a0f5ca048dd374c2d7695864a2d", features = ["world"] }
-meng.matter.lab = { git = "https://github.com/meng-engine/meng", rev = "b029bcf9ed105a0f5ca048dd374c2d7695864a2d" }
+meng.runtime = { git = "https://github.com/meng-engine/meng", rev = "64ec71b2ed61b46d7f021fbcd939fe2888c91758", features = ["world"] }
+meng.matter.lab = { git = "https://github.com/meng-engine/meng", rev = "64ec71b2ed61b46d7f021fbcd939fe2888c91758" }
 mstudio.assets = { path = "../assets" }  # what a world's entities look like: the project's store
 
 [feature-deps.behaviors]
-omui.ui.canvas = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112", features = ["design"] }
+omui.ui.canvas = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef", features = ["design"] }
 
 [feature-deps.views]
-omui.viewdoc = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112", features = ["design"] }
-omui.theme = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # the looks a view is drawn in
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a" }
+omui.viewdoc = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef", features = ["design"] }
+omui.theme = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef" }  # the looks a view is drawn in
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "74f8947e703347a2c9e1ba34d6f895ac2768b7f6" }
 
 [feature-deps.assets]
 mstudio.assets = { path = "../assets" }
 
 [feature-deps.films]
 mstudio.assets = { path = "../assets" }
-meng.video.webm = { git = "https://github.com/meng-engine/meng", rev = "b029bcf9ed105a0f5ca048dd374c2d7695864a2d" }
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+meng.video.webm = { git = "https://github.com/meng-engine/meng", rev = "64ec71b2ed61b46d7f021fbcd939fe2888c91758" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
 
 [feature-deps.vector]
 mstudio.vector = { path = "../vector" }
@@ -63,23 +63,23 @@ mstudio.vector = { path = "../vector" }
 mstudio.part = { path = "../part" }
 
 [feature-deps.works]
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # mlibs.hash: what an undo names a file's bytes by
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # the picture a process drew, read
-sunrisepeak.hanim = { git = "https://github.com/Sunrisepeak/hanim", rev = "03e974376ea0ecce2d51db7ed083dfdb05ebf524", features = ["timeline"] }
-omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # how long an act takes to be seen
-omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # the rules of a cut (`defineDirection`)
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # mlibs.hash: what an undo names a file's bytes by
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # the picture a process drew, read
+sunrisepeak.hanim = { git = "https://github.com/Sunrisepeak/hanim", rev = "1dcccd1fcba1bf63dc41791780fcb7b8f31d24f1", features = ["timeline"] }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef" }  # how long an act takes to be seen
+omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef" }  # the rules of a cut (`defineDirection`)
 
 [feature-deps.content]
-meng.audio = { git = "https://github.com/meng-engine/meng", rev = "b029bcf9ed105a0f5ca048dd374c2d7695864a2d", features = ["design"] }
-meng.video.tool = { git = "https://github.com/meng-engine/meng", rev = "b029bcf9ed105a0f5ca048dd374c2d7695864a2d" }
-sunrisepeak.hanim.document = { git = "https://github.com/Sunrisepeak/hanim", rev = "03e974376ea0ecce2d51db7ed083dfdb05ebf524" }
-mlibs.xdef.tool = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+meng.audio = { git = "https://github.com/meng-engine/meng", rev = "64ec71b2ed61b46d7f021fbcd939fe2888c91758", features = ["design"] }
+meng.video.tool = { git = "https://github.com/meng-engine/meng", rev = "64ec71b2ed61b46d7f021fbcd939fe2888c91758" }
+sunrisepeak.hanim.document = { git = "https://github.com/Sunrisepeak/hanim", rev = "1dcccd1fcba1bf63dc41791780fcb7b8f31d24f1" }
+mlibs.xdef.tool = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
 
 [feature-deps.designers]
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # mlibs.hash: a version's directory named by its files
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # mlibs.hash: a version's directory named by its files
 
 [build-dependencies]
-mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3", host-module = true }  # embed_tree
+mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268", host-module = true }  # embed_tree
 
 [test]
 features = ["worlds", "behaviors", "assets", "films", "vector", "parts", "designers", "works", "content", "views"]
@@ -87,24 +87,24 @@ features = ["worlds", "behaviors", "assets", "films", "vector", "parts", "design
 [dependencies]
 mstudio = { path = "../../." }
 "mstudio.editors" = { path = "../editors" }
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e", features = ["code"] }  # `code`: the projects its domains share
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "253b22cf29efc1bc31fe3d88cc171c83502d2eda", features = ["code"] }  # `code`: the projects its domains share
 openlifa.openas = "0.2.8"
-sunrisepeak.hanim.studio = { git = "https://github.com/Sunrisepeak/hanim", rev = "03e974376ea0ecce2d51db7ed083dfdb05ebf524" }
-meng.audio = { git = "https://github.com/meng-engine/meng", rev = "b029bcf9ed105a0f5ca048dd374c2d7695864a2d" }  # what a project's code imports from it, and from the next
-meng.video = { git = "https://github.com/meng-engine/meng", rev = "b029bcf9ed105a0f5ca048dd374c2d7695864a2d" }
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112", default-features = false, features = ["view"] }
-mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # what its pictures are drawn on where no window draws them
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
-mlibs.project = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # what a project starts from, by its manifest
+sunrisepeak.hanim.studio = { git = "https://github.com/Sunrisepeak/hanim", rev = "1dcccd1fcba1bf63dc41791780fcb7b8f31d24f1" }
+meng.audio = { git = "https://github.com/meng-engine/meng", rev = "64ec71b2ed61b46d7f021fbcd939fe2888c91758" }  # what a project's code imports from it, and from the next
+meng.video = { git = "https://github.com/meng-engine/meng", rev = "64ec71b2ed61b46d7f021fbcd939fe2888c91758" }
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef", default-features = false, features = ["view"] }
+mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # what its pictures are drawn on where no window draws them
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
+mlibs.project = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # what a project starts from, by its manifest
 mcpplibs.os     = "0.4.23"
 
 [dev-dependencies]
-mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # kept_answers_test: what modules evaluated to, kept and not
+mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # kept_answers_test: what modules evaluated to, kept and not
 mcpplibs.mtest = "0.11.7"
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
-mrender.asset = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a" }  # content_test: One Dot reads each asset once
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef" }
+mrender.asset = { git = "https://github.com/meng-engine/mrender", rev = "74f8947e703347a2c9e1ba34d6f895ac2768b7f6" }  # content_test: One Dot reads each asset once
 # tests/content_test.cpp: One Dot's film drawn by the films' own sources, its cues mixed.
-meng.cli = { git = "https://github.com/meng-engine/meng", rev = "b029bcf9ed105a0f5ca048dd374c2d7695864a2d" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # mlibs.hash: a window's pixels hashed
-mlibs.i18n = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # the person's language set
-"mlibs.i18n.cldr" = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # each language's counts, as an application carries them
+meng.cli = { git = "https://github.com/meng-engine/meng", rev = "64ec71b2ed61b46d7f021fbcd939fe2888c91758" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # mlibs.hash: a window's pixels hashed
+mlibs.i18n = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # the person's language set
+"mlibs.i18n.cldr" = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # each language's counts, as an application carries them
