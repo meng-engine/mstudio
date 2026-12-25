@@ -28,24 +28,24 @@ main = "src/main.cpp"
 sources = ["src/*.cppm", "src/*.cpp"]
 
 [dependencies]
-mlibs.devtools = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }  # the common commands; run, repos (a path of this repository in the tree)
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }  # eval compare's sheets
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }  # the display's curve
+mlibs.devtools = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }  # the common commands; run, repos (a path of this repository in the tree)
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }  # eval compare's sheets
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }  # the display's curve
 nlohmann.json    = "3.12.0"
 mcpplibs.cmdline = "0.7.0"
 mcpplibs.os      = "0.4.23"
 # check states: the windows' endpoints spoken (omui.agent), the widgets' own windows (omui.sdk and the editors' widgets),
 # the captures' PNG out of base64, the states' list.
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "abd6d627f4d620cdd14bba8df89e9426628361b3", default-features = false }
-omui.agent = { git = "https://github.com/meng-engine/omui", rev = "abd6d627f4d620cdd14bba8df89e9426628361b3" }
-omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "abd6d627f4d620cdd14bba8df89e9426628361b3" }
-omui.ui.curve = { git = "https://github.com/meng-engine/omui", rev = "abd6d627f4d620cdd14bba8df89e9426628361b3" }
-omui.ui.graph = { git = "https://github.com/meng-engine/omui", rev = "abd6d627f4d620cdd14bba8df89e9426628361b3" }
-omui.ui.manipulate = { git = "https://github.com/meng-engine/omui", rev = "abd6d627f4d620cdd14bba8df89e9426628361b3" }
-omui.ui.timeline = { git = "https://github.com/meng-engine/omui", rev = "abd6d627f4d620cdd14bba8df89e9426628361b3" }
-omui.ui.viewport = { git = "https://github.com/meng-engine/omui", rev = "abd6d627f4d620cdd14bba8df89e9426628361b3" }
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }  # mlibs.base64
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "89824cb3b5ca1283e7c194c0f3067ddc0c236688", default-features = false }
+omui.agent = { git = "https://github.com/meng-engine/omui", rev = "89824cb3b5ca1283e7c194c0f3067ddc0c236688" }
+omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "89824cb3b5ca1283e7c194c0f3067ddc0c236688" }
+omui.ui.curve = { git = "https://github.com/meng-engine/omui", rev = "89824cb3b5ca1283e7c194c0f3067ddc0c236688" }
+omui.ui.graph = { git = "https://github.com/meng-engine/omui", rev = "89824cb3b5ca1283e7c194c0f3067ddc0c236688" }
+omui.ui.manipulate = { git = "https://github.com/meng-engine/omui", rev = "89824cb3b5ca1283e7c194c0f3067ddc0c236688" }
+omui.ui.timeline = { git = "https://github.com/meng-engine/omui", rev = "89824cb3b5ca1283e7c194c0f3067ddc0c236688" }
+omui.ui.viewport = { git = "https://github.com/meng-engine/omui", rev = "89824cb3b5ca1283e7c194c0f3067ddc0c236688" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }  # mlibs.base64
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"

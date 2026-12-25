@@ -11,6 +11,7 @@ import mlibs.json;
 import openas;
 import omui.host.headless;
 import mstudio.editors;
+import mstudio.plugin.cts;
 import mstudio.cli;
 import meng.runtime.world;
 import meng.matter.lab;
@@ -242,8 +243,8 @@ static UTest cases{"mstudio.world_editor", [] {
     "mstudio plugin check passes on the world panel and on the 3D designer as they are in the repository"_test = [] {
         for (const std::filesystem::path& plugin : {panel_source, scene_source}) {
             std::ostringstream out, err;
-            const int code = mstudio::cli::run(std::vector<std::string>{"mstudio", "plugin", "check", mcpplibs::os::fs::utf8(plugin)}, out, err);
-            expect(eq(code, 0) && out.str().contains(R"("failed":0)")) << mcpplibs::os::fs::utf8(plugin) << ": " << out.str() << err.str();
+            (void)mstudio::cli::run(std::vector<std::string>{"mstudio", "plugin", "check", mcpplibs::os::fs::utf8(plugin)}, out, err);
+            expect(mstudio::plugin::cts::passed(out.str())) << mcpplibs::os::fs::utf8(plugin) << ": " << out.str() << err.str();
         }
     };
 }};
