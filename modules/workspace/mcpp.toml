@@ -24,14 +24,14 @@ kind = "lib"
 sources = ["src/*.cppm", "src/*.cpp"]
 
 [dependencies]
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "ee7363c3c1da6ff583f814a9baf65364cf7a61e8" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3" }
 mstudio.designer = { path = "../designer" }
-sunrisepeak.hanim.studio = { git = "https://github.com/Sunrisepeak/hanim", rev = "04dec2f66db3ec687b956babf044fc1d42e68806" }
+sunrisepeak.hanim.studio = { git = "https://github.com/Sunrisepeak/hanim", rev = "bbf7e99742503d58f1650ef1dbb2331f3310cf51" }
 
 [dev-dependencies]
 mcpplibs.mtest  = "0.11.7"
 mcpplibs.os     = "0.4.24"
 # workspace_test: the adapters' contract (meng.agent.sources@1) on the composition.
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "ee7363c3c1da6ff583f814a9baf65364cf7a61e8" }
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "40dc29a663c06b24a0fccced62d62155fff4944c" }
-omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "c7057df4a01cac2ad0e4c1e9bb2c6e17e50203c4" }
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993" }

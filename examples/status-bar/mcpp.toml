@@ -18,6 +18,6 @@ making = "src/making.ts"
 
 [dev-dependencies]
 mstudio.cli = { path = "../../apps/mstudio" }  # its film read, and the record played again
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "40dc29a663c06b24a0fccced62d62155fff4944c" }  # mlibs.testing: a scratch directory
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # mlibs.testing: a scratch directory
 mcpplibs.os    = "0.4.24"
 mcpplibs.mtest = "0.11.7"
