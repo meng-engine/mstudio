@@ -25,9 +25,9 @@ sources = ["src/*.cpp"]
 
 [dependencies]
 mstudio.project = { path = "../../modules/project", features = ["worlds", "behaviors", "assets", "vector", "designers"] }
-omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "57326bb1816520baf72d5e39df9b80762b76fa6f" }
+omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "c7057df4a01cac2ad0e4c1e9bb2c6e17e50203c4" }
 mcpplibs.os    = "0.4.24"
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "e872c5ec20fa4e6171b4635689e3440a815c39f2", features = ["remote"] }  # the link of a project it follows
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "ee7363c3c1da6ff583f814a9baf65364cf7a61e8", features = ["remote"] }  # the link of a project it follows
 openlifa.openas = "0.2.8"
 
 # tests/: the packed page in a headless Chromium, on the machine that has one.
@@ -38,12 +38,12 @@ discover = ["!tests/**"]
 mcpplibs.mtest = "0.11.7"
 
 [target.'cfg(not(os = "emscripten"))'.dev-dependencies]
-omui.devtools = { git = "https://github.com/meng-engine/omui", rev = "57326bb1816520baf72d5e39df9b80762b76fa6f" }
+omui.devtools = { git = "https://github.com/meng-engine/omui", rev = "c7057df4a01cac2ad0e4c1e9bb2c6e17e50203c4" }
 # join_test: the window whose project the page follows, over TLS.
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "57326bb1816520baf72d5e39df9b80762b76fa6f" }
-mlibs.http = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700", features = ["tls"] }
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700" }  # what the page shows, read back
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "c7057df4a01cac2ad0e4c1e9bb2c6e17e50203c4" }
+mlibs.http = { git = "https://github.com/meng-engine/mlibs", rev = "40dc29a663c06b24a0fccced62d62155fff4944c", features = ["tls"] }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "40dc29a663c06b24a0fccced62d62155fff4944c" }  # what the page shows, read back
 nlohmann.json  = "3.12.0"
 
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "57326bb1816520baf72d5e39df9b80762b76fa6f", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "c7057df4a01cac2ad0e4c1e9bb2c6e17e50203c4", host-module = true }
