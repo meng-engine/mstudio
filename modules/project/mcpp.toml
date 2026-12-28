@@ -1,0 +1,117 @@
+# mstudio.project — a project opened as a workbench: the built-in domains over its directory, its plugins, its layout,
+# and the studio a window draws. `mstudio open` is this in a window, the workbench's page this in a page (the plan's WB2).
+[package]
+namespace   = "mstudio"
+name        = "project"
+version     = "0.1.0"
+description = "A project opened as Meng Studio's workbench: its domains, its plugins, its layout, and the studio a window or a page draws"
+license     = "Apache-2.0"
+repo        = "https://github.com/meng-engine/mstudio"
+
+[package.metadata.openmui]
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "closure: the two programs that open a workbench — the mstudio command and its page — take their domains here, each by feature; the editors know no domain and carry none"
+kind = "tool"
+reexports = ["mstudio.editors"]  # what its interface re-exports (lint module-closure; mstudio is its family): what a project opens to is a workbench and its studio
+agent = { library = "what a project opens to, as a value; the workbench it holds is the subject" }
+
+[targets.mstudio-project]
+kind = "lib"
+
+[build]
+sources = ["src/*.cppm", "src/*.cpp"]
+
+# What a workbench may open beside hanim's documents, a module each (`mstudio.project.worlds` …): a program names the
+# domains it opens, and carries those alone.
+[features]
+worlds    = { sources = ["src/worlds/*.cppm", "src/worlds/*.cpp"], description = "meng's worlds and a project's material lab" }
+behaviors = { sources = ["src/behaviors/*.cppm", "src/behaviors/*.cpp"], description = "canvas behaviours, the subject `behavior`" }
+assets    = { sources = ["src/assets/*.cppm", "src/assets/*.cpp"], description = "the project's assets and their browser" }
+films     = { sources = ["src/films/*.cppm", "src/films/*.cpp"], description = "films among the assets, read by the engine's media kernel" }
+designers = { sources = ["src/designers/*.cppm", "src/designers/*.cpp"], description = "the workbench's own designers (modules/plugins), carried in the program" }
+vector    = { sources = ["src/vector/*.cppm", "src/vector/*.cpp"], description = "the vector operations the vector tools compute with" }
+parts     = { sources = ["src/parts/*.cppm", "src/parts/*.cpp"], description = "a project's parts (part@1), the subject `part`" }
+works     = { sources = ["src/works/*.cppm", "src/works/*.cpp"], description = "the work done in a project, on record: read, cut and filmed, the subject `work`" }
+content   = { sources = ["src/content/*.cppm", "src/content/*.cpp"], description = "a project's code, films, banks and music: the subjects `code`, `film` and `sound`" }
+views     = { sources = ["src/views/*.cppm", "src/views/*.cpp"], description = "the interfaces a project writes as data: the subject `view`" }
+
+[feature-deps.worlds]
+meng.runtime = { git = "https://github.com/meng-engine/meng", rev = "d577d31d67e5c08a5a3e6cb51c9e73c718caf91f", features = ["world"] }
+meng.matter.lab = { git = "https://github.com/meng-engine/meng", rev = "d577d31d67e5c08a5a3e6cb51c9e73c718caf91f" }
+mstudio.assets = { path = "../assets" }  # what a world's entities look like: the project's store
+
+[feature-deps.behaviors]
+omui.ui.canvas = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993", features = ["design"] }
+
+[feature-deps.views]
+omui.viewdoc = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993", features = ["design"] }
+omui.theme = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993" }  # the looks a view is drawn in
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }
+
+[feature-deps.assets]
+mstudio.assets = { path = "../assets" }
+
+[feature-deps.films]
+mstudio.assets = { path = "../assets" }
+meng.video.webm = { git = "https://github.com/meng-engine/meng", rev = "d577d31d67e5c08a5a3e6cb51c9e73c718caf91f" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+
+[feature-deps.vector]
+mstudio.vector = { path = "../vector" }
+
+[feature-deps.parts]
+mstudio.part = { path = "../part" }
+
+[feature-deps.works]
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # mlibs.hash: what an undo names a file's bytes by
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # the picture a process drew, read
+sunrisepeak.hanim = { git = "https://github.com/Sunrisepeak/hanim", rev = "bbf7e99742503d58f1650ef1dbb2331f3310cf51", features = ["timeline"] }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993" }  # how long an act takes to be seen
+omui.lang.ts = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993" }  # the rules of a cut (`defineDirection`)
+
+[feature-deps.content]
+meng.audio = { git = "https://github.com/meng-engine/meng", rev = "d577d31d67e5c08a5a3e6cb51c9e73c718caf91f", features = ["design"] }
+meng.video.tool = { git = "https://github.com/meng-engine/meng", rev = "d577d31d67e5c08a5a3e6cb51c9e73c718caf91f" }
+sunrisepeak.hanim.document = { git = "https://github.com/Sunrisepeak/hanim", rev = "bbf7e99742503d58f1650ef1dbb2331f3310cf51" }
+mlibs.xdef.tool = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+
+[feature-deps.designers]
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # mlibs.hash: a version's directory named by its files
+
+[build-dependencies]
+mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e", host-module = true }  # embed_tree
+
+[test]
+discover = ["tests/*.cpp", "tests/native/*.cpp"]
+features = ["worlds", "behaviors", "assets", "films", "vector", "parts", "designers", "works", "content", "views"]
+
+[dependencies]
+mstudio = { path = "../../." }
+"mstudio.editors" = { path = "../editors" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3", features = ["code"] }  # `code`: the projects its domains share
+openlifa.openas = "0.2.8"
+sunrisepeak.hanim.studio = { git = "https://github.com/Sunrisepeak/hanim", rev = "bbf7e99742503d58f1650ef1dbb2331f3310cf51" }
+meng.audio = { git = "https://github.com/meng-engine/meng", rev = "d577d31d67e5c08a5a3e6cb51c9e73c718caf91f" }  # what a project's code imports from it, and from the next
+meng.video = { git = "https://github.com/meng-engine/meng", rev = "d577d31d67e5c08a5a3e6cb51c9e73c718caf91f" }
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993", default-features = false, features = ["view"] }
+mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # what its pictures are drawn on where no window draws them
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.project = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # what a project starts from, by its manifest
+mcpplibs.os     = "0.4.24"
+
+[dev-dependencies]
+mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # kept_answers_test: what modules evaluated to, kept and not
+mcpplibs.mtest = "0.11.7"
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993" }
+mrender.asset = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }  # content_test: One Dot reads each asset once
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # mlibs.hash: a window's pixels hashed
+mlibs.i18n = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # the person's language set
+"mlibs.i18n.cldr" = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # each language's counts, as an application carries them
+
+# tests/native/: One Dot's film drawn by the films' own sources, its cues mixed. meng's command draws on SDL's device,
+# which in a page reaches X11's wraps.
+[target.'cfg(os = "emscripten")'.test]
+discover = ["!tests/native/**"]
+
+[target.'cfg(not(os = "emscripten"))'.dev-dependencies]
+meng.cli = { git = "https://github.com/meng-engine/meng", rev = "d577d31d67e5c08a5a3e6cb51c9e73c718caf91f" }

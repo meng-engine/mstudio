@@ -1,0 +1,49 @@
+# Meng Studio in a page (the plan's WB2): the workbench `mstudio open` opens in a window, opened in a browser over a
+# project the page's store keeps. No workbench of its own: mstudio.project's, and the host omui has there.
+[package]
+namespace   = "mstudio"
+name        = "page"
+version     = "0.1.0"
+description = "Meng Studio in a page: the workbench over a project kept in the browser"
+license     = "Apache-2.0"
+repo        = "https://github.com/meng-engine/mstudio"
+
+[package.metadata.openmui]
+maturity = "experimental"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "product: the workbench's page, a program of its own to a browser"
+kind = "app"
+profile = "app"
+id = "dev.meng.studio"
+title = "Meng Studio"
+
+[targets.mstudio-page]
+kind = "bin"
+main = "src/main.cpp"
+
+[build]
+sources = ["src/*.cpp"]
+
+[dependencies]
+mstudio.project = { path = "../../modules/project", features = ["worlds", "behaviors", "assets", "vector", "designers"] }
+omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993" }
+mcpplibs.os    = "0.4.24"
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3", features = ["remote"] }  # the link of a project it follows
+openlifa.openas = "0.2.8"
+
+# tests/: the packed page in a headless Chromium, on the machine that has one.
+[target.'cfg(os = "emscripten")'.test]
+discover = ["!tests/**"]
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.7"
+
+[target.'cfg(not(os = "emscripten"))'.dev-dependencies]
+omui.devtools = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993" }
+# join_test: the window whose project the page follows, over TLS.
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993" }
+mlibs.http = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e", features = ["tls"] }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # what the page shows, read back
+nlohmann.json  = "3.12.0"
+
+[build-dependencies]
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "6c02a5bf2ef627acb20d40155d5b62bb34e38993", host-module = true }
