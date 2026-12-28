@@ -152,9 +152,11 @@ static UTest cases{"mstudio.plugin_design", [] {
         Held held(directory);
         agent::SubjectSession helper(held.subjects(), {.actor = {openas::Kind::agent, "helper", {}}});
         const std::string code = read(directory / "main.ts");
+        expect(ask(helper, R"({"op":"notes.set","key":"kept","text":"across"})").done);
         const Reply broken = ask(helper, std::format(R"({{"op":"plugin.edit","path":"main.ts","text":{}}})", agent::json_text(code + "\noperation(\"notes.extra\", () => 1);\n")));
         expect(broken.code == "failed" && broken.text.contains("does not load") && broken.text.contains("its catalog does not declare")) << broken.text;
         expect(read(directory / "main.ts") == code && held.host.find("notes")->state == workbench::PluginState::active) << "nothing changed";
+        expect(ask(helper, R"({"op":"notes.list"})").data.contains(R"({"key":"kept","text":"across"})")) << "nor what it remembers";
         expect(ask(helper, R"({"op":"plugin.edit","path":"../outside.ts","text":"x"})").code == "invalid-argument");
         const Reply first = ask(helper, R"({"op":"plugin.history.commit","message":"as written"})");
         expect(first.done && first.data.contains(R"("actor":"agent:helper")")) << first.text;
