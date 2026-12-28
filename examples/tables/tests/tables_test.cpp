@@ -37,11 +37,11 @@ std::filesystem::path plugin_at(const std::filesystem::path& plugin) {
     std::filesystem::create_directories(plugin);
     for (const char* name : {"tables.ops.xdef.ts", "tables.cases.xdef.ts"}) std::filesystem::copy(here / name, plugin / name);
     std::filesystem::copy(here / "fixtures", plugin / "fixtures", std::filesystem::copy_options::recursive);
-    std::string manifest(fs::read(here / "tables.plugin.xdef.ts").value_or(""));
+    std::string manifest(fs::read(here / "tables.app.xdef.ts").value_or(""));
     const std::string named = "entry: \"bin/tables\"";
     expect(fatal(manifest.contains(named)));
     manifest.replace(manifest.find(named), named.size(), std::format("entry: {}, arguments: [\"--serve\"]", agent::json_text(fs::utf8(itself))));
-    expect(fatal(fs::write_atomic(plugin / "tables.plugin.xdef.ts", manifest).has_value()));
+    expect(fatal(fs::write_atomic(plugin / "tables.app.xdef.ts", manifest).has_value()));
     return plugin;
 }
 

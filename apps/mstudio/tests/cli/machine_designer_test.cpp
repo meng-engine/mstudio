@@ -30,7 +30,7 @@ namespace {
 std::filesystem::path plugin_source_of() {
     const std::filesystem::path repository = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path().parent_path().parent_path();
     for (const std::filesystem::path& package : {repository, repository / "modules"})
-        if (std::filesystem::exists(package / "modules" / "plugins" / "machine" / "machine.designer.plugin.xdef.ts")) return package / "modules" / "plugins" / "machine";
+        if (std::filesystem::exists(package / "modules" / "plugins" / "machine" / "machine.designer.app.xdef.ts")) return package / "modules" / "plugins" / "machine";
     return repository / "modules" / "plugins" / "machine";
 }
 const std::filesystem::path plugin_source = plugin_source_of();
@@ -128,7 +128,7 @@ workbench::Manifest documents_manifest(std::string_view name) {
 // them (`button` at a moment of its trial).
 struct Window {
     std::vector<agent::Subject*> held;
-    workbench::PluginHost host{{.gives = mstudio::given_interfaces(),
+    workbench::PluginHost host{{.gives = {"studio@1"},
                               .request = [this](const workbench::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
                               .limits = {},
                               .told = {},

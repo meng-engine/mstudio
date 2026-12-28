@@ -27,20 +27,20 @@ kind = "lib"
 sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
-workbench = { git = "https://github.com/meng-engine/workbench", rev = "b2d754a97bfeac08cf1707803327e9506255548f" }  # plugins: their manifests, their host, what each may do
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "8ff4e3a5e3b2240ebf6f540dcb2f1f9019eff82b", features = ["host", "documents"] }
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "8ff4e3a5e3b2240ebf6f540dcb2f1f9019eff82b" }
+workbench = { git = "https://github.com/meng-engine/workbench", rev = "94a94f51aef8145e0fa4a1174fd9bdea01960343" }  # plugins: their manifests, their host, what each may do
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "f14feb8c4f852f6293003adf2b73b94621105cdb", features = ["host", "documents"] }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "f14feb8c4f852f6293003adf2b73b94621105cdb" }
 openlifa.openas = "0.2.8"
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57", features = ["reader"] }
-mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }    # declarations evaluated to their snapshots
-mlibs.xdef = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }  # a snapshot's format checked before it is read
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" } # mlibs.names: the nearest field for a mistyped one
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de", features = ["reader"] }
+mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }    # declarations evaluated to their snapshots
+mlibs.xdef = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }  # a snapshot's format checked before it is read
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" } # mlibs.names: the nearest field for a mistyped one
 mcpplibs.os    = "0.4.27"
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"
 # plugins_test: a built-in plugin serving the suite's sample design (meng.agent.cts's Poster).
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "8ff4e3a5e3b2240ebf6f540dcb2f1f9019eff82b" }
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "f14feb8c4f852f6293003adf2b73b94621105cdb" }
 
 [workspace]
 members = [

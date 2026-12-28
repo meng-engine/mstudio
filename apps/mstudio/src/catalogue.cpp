@@ -57,23 +57,20 @@ int plugin_index(const meng::agent::Arguments& arguments, std::ostream& out, std
             err << std::format("mstudio plugin index: {}: {}\n", os::fs::utf8(path.filename()), bundle.error());
             return 1;
         }
-        if (bundle->kind != "plugin") continue;
+        if (bundle->kind != omui::app::package_kind) continue;
         // Its manifest, read where its files are: a declaration may import them.
         const std::filesystem::path apart = std::filesystem::temp_directory_path() / std::format("mstudio-index-{}", mlibs::hash::sha256_hex(*bytes).substr(0, 16));
         std::filesystem::remove_all(os::fs::extended(apart), error);
-        std::string problem = "it holds no manifest";
-        std::optional<Manifest> manifest;
-        if (auto unpacked = mlibs::delivery::unpack(*bundle, apart); !unpacked) problem = unpacked.error();
-        else
-            for (const auto& entry : std::filesystem::directory_iterator(os::fs::extended(apart), error)) {
-                const std::string name = os::fs::utf8(entry.path().filename());
-                if (!name.ends_with(".plugin.xdef.ts") && !name.ends_with(".plugin.xdef.json")) continue;
-                if (auto read = plugin_manifest(apart / entry.path().filename())) manifest = std::move(*read);
-                else problem = to_text(read.error());
-            }
+        const auto manifest = [&] -> std::expected<Manifest, std::string> {
+            if (auto unpacked = mlibs::delivery::unpack(*bundle, apart); !unpacked) return std::unexpected(unpacked.error());
+            const auto named = omui::app::manifest_in(apart);
+            if (!named) return std::unexpected(named.error());
+            auto read = plugin_manifest(*named);
+            return read ? std::expected<Manifest, std::string>(std::move(*read)) : std::unexpected(to_text(read.error()));
+        }();
         std::filesystem::remove_all(os::fs::extended(apart), error);
         if (!manifest) {
-            err << std::format("mstudio plugin index: {}: {}\n", os::fs::utf8(path.filename()), problem);
+            err << std::format("mstudio plugin index: {}: {}\n", os::fs::utf8(path.filename()), manifest.error());
             return 1;
         }
         std::string effects;

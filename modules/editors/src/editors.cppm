@@ -300,7 +300,7 @@ public:
     void unserve();
     [[nodiscard]] omui::Services* services() const noexcept;
     // How others' work is shown in the window `runtime` is (`attach` gives it, none once detached): over its theme's
-    // motions of acts each active plugin's (`contributes.acts`), then the project's (`data/*.acts.xdef.ts` under
+    // motions of acts each active plugin's (its manifest's `acts`), then the project's (`data/*.acts.xdef.ts` under
     // `project`), then the person's (`participants.acts`), and its presence layer turned to the person's
     // `participants.shown` and `participants.pace`; and the window looks as their `window.appearance` says. Read again
     // with everything else (`refresh`).
@@ -704,7 +704,7 @@ private:
 [[nodiscard]] std::string words(std::string_view key, const omui::Value& args = {});
 [[nodiscard]] omui::Source spoken(std::string key, std::vector<omui::TrArg> args = {});
 void load_words();
-// The words the workbench's plugins bring (`contributes.messages`, D-454), each below its plugin's name, given to omui's
+// The words the workbench's plugins bring (their manifests' `messages`, D-454), each below its plugin's name, given to omui's
 // languages: once, and again where a plugin reloaded says otherwise.
 void take_words(const workbench::PluginHost& plugins);
 // What a plugin's words call an editor of its (empty: nothing).

@@ -99,7 +99,7 @@ export default defineOps({
         { name: "dir", type: "path", doc: "the project's directory (here when absent): its documents, and its layout `studio.workbench.xdef.json` when it has one", optional: true },
         { name: "document", type: "string", doc: "the document the preview opens on: `walk`, or one of a subject by its name, `timeline:film` (absent: the whole project on its canvas)", optional: true },
         { name: "panes", type: "bool", doc: "open in panes — the outline, the preview over its timeline, the properties — instead of on the canvas, where the project keeps no layout of its own", optional: true },
-        { name: "plugins", type: "path", doc: "a directory of script plugins (each a directory with its <name>.plugin.xdef.ts): found and enabled; an area of a type one contributes draws its view (the timeline designer: modules/plugins)", optional: true },
+        { name: "plugins", type: "path", doc: "a directory of script plugins (each a directory with its <name>.app.xdef.ts): found and enabled; an area of a type one contributes draws its view (the timeline designer: modules/plugins)", optional: true },
         { name: "records", type: "path", doc: "keep the records of the making in this directory instead of the project's own `.mstudio/`, from now on: each session's work, the history with what was not taken, the remarks and reviews. The sources stay where they are; the project's own `.mstudio` named, they are kept there again", optional: true },
         { name: "replay", type: "path", doc: "a replay of the design (replay@1, as design.history.export writes it): the subject `replay` beside the documents, its steps edited in the window and filmed by the development player as the page plays it", optional: true },
         { name: "png", type: "path", doc: "draw the window once, headless, into this PNG and end", optional: true },
@@ -205,7 +205,7 @@ export default defineOps({
     {
       name: "mstudio.plugin.new",
       effect: "reversible",
-      summary: "A new plugin of the workbench, as a template that passes the suite: its manifest (<name>.plugin.xdef.ts), its catalog (<name>.ops.xdef.ts), its code (main.ts: an operation that writes and says how it is taken back, one that reads, its state kept), an editor's view with explicit node ids (a view or a domain plugin), a domain's design, and its cases (<name>.cases.xdef.ts). It answers a record per file written, then where to go on",
+      summary: "A new plugin of the workbench, as a template that passes the suite: its manifest (<name>.app.xdef.ts), its catalog (<name>.ops.xdef.ts), its code (main.ts: an operation that writes and says how it is taken back, one that reads, its state kept), an editor's view with explicit node ids (a view or a domain plugin), a domain's design, and its cases (<name>.cases.xdef.ts). It answers a record per file written, then where to go on",
       params: [
         { name: "name", type: "string", doc: "the plugin's name: words of lowercase letters and digits, a '.' between (notes, animation.keys)" },
         { name: "role", type: "string", doc: "what it is: a view (an editor of its own), a domain (a design the generic editors read) or a service (no face); view when absent", optional: true, values: ["view", "domain", "service"] },
@@ -286,7 +286,7 @@ export default defineOps({
     {
       name: "mstudio.install",
       effect: "irreversible",
-      summary: "Install a bundle in a project: its signature and every file checked first; a plugin unpacked apart, held to Meng Studio's suite there, and only then placed among the project's plugins (.mstudio/plugins) and enabled; assets put into the project's store by their hashes, their descriptions beside the project's. A plugin a person installs is one they agreed to run; installed by another, it waits for them",
+      summary: "Install a bundle in a project: its signature and every file checked first; a plugin unpacked apart, held to Meng Studio's suite there, and only then placed among the project's plugins (.mstudio/plugins) and enabled, the version before kept; assets put into the project's store by their hashes, their descriptions beside the project's. A plugin a person installs is one they agreed to run; installed by another, it waits for them",
       keywords: "bundle add plugin assets verify signature",
       params: [
         { name: "file", type: "path", doc: "the bundle; with `from`, a plugin's name in that catalogue" },
@@ -297,8 +297,21 @@ export default defineOps({
       ],
       result: "json",
       cost: "bounded",
-      undo: "none: delete the plugin's directory and its line in .mstudio/installed.json, or remove the assets",
+      undo: "a plugin's: mstudio.plugin.back to the version before; an asset's: remove it",
       examples: [{ op: "mstudio.install", file: "notes-0.1.0.bundle" }, { op: "mstudio.install", file: "palette", from: "plugins" }],
+    },
+    {
+      name: "mstudio.plugin.back",
+      effect: "reversible",
+      summary: "The version before of a plugin installed in a project in its place again",
+      result: "json", cost: "instant",
+      params: [
+        { name: "name", type: "string", doc: "the plugin's name" },
+        { name: "dir", type: "path", doc: "the project (here when absent)", optional: true },
+      ],
+      undo: "the same again",
+      keywords: "rollback downgrade previous version",
+      examples: [{ op: "mstudio.plugin.back", name: "notes" }],
     },
     {
       name: "mstudio.plugin.index",

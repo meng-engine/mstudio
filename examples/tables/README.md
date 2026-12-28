@@ -6,7 +6,7 @@ A project's CSV tables edited in any editor of the workbench, served by a progra
 mcpp build -p mstudio.example.tables        # the program `tables`
 ```
 
-The outline lists tables and rows, the properties a row's cells; each edit is one operation with its `undo`. A plugin's directory holds the manifest ([tables.plugin.xdef.ts](tables.plugin.xdef.ts)), the catalog ([tables.ops.xdef.ts](tables.ops.xdef.ts)) and the program at `bin/tables`. `mstudio open --plugins DIR` finds it, and a person enables it, since it runs a program.
+The outline lists tables and rows, the properties a row's cells; each edit is one operation with its `undo`. A plugin's directory holds the manifest ([tables.app.xdef.ts](tables.app.xdef.ts)), the catalog ([tables.ops.xdef.ts](tables.ops.xdef.ts)) and the program at `bin/tables`. `mstudio open --plugins DIR` finds it, and a person enables it, since it runs a program.
 
 The workbench writes the program a request a line and reads its records, a line each, ending with `result`:
 

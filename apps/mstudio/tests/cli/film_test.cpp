@@ -277,19 +277,19 @@ export const title = animation({ size: [240, 160], objects: [{ id: "dot", shape:
         std::error_code error;
         fs::remove(outside, error), fs::remove(user, error);
         workbench::user_agreements_at(user);
-        const fs::path plugin = desk.project / ".mstudio" / "plugins" / "reach";
+        const fs::path plugin = desk.project / ".mstudio" / "plugins" / "reach" / "0.1.0";
         fs::create_directories(plugin);
         const auto put = [](const fs::path& file, std::string_view text) { expect(fatal(mcpplibs::os::fs::write_atomic(file, text).has_value())); };
-        put(plugin / "reach.plugin.xdef.ts", R"(import { definePlugin } from "workbench/define";
-export default definePlugin({ name: "reach", version: "0.1.0", role: "service", tier: "script", catalogs: ["reach.ops.xdef.ts"], entry: "main.ts", effects: ["read"] });
+        put(plugin / "reach.app.xdef.ts", R"(import { defineApp } from "omui/define";
+export default defineApp({ name: "reach", version: "0.1.0", catalogs: ["reach.ops.xdef.ts"], entry: "main.ts", effects: ["read"] });
 )");
         put(plugin / "reach.ops.xdef.ts", R"(import { defineOps } from "mlibs/define";
 export default defineOps({ product: "reach", module: "reach", namespace: "reach", doc: "One reading.", operations: [{ name: "reach.one", effect: "read", summary: "One", params: [], result: "json" }] });
 )");
-        put(plugin / "main.ts", R"(import { operation } from "workbench/plugin";
+        put(plugin / "main.ts", R"(import { operation } from "omui/app";
 operation("reach.one", () => 1);
 )");
-        put(desk.project / ".mstudio" / "installed.json", R"({"$format":"installed@1","plugins":[{"name":"reach","version":"0.1.0","publisher":"","enabled":true}]})");
+        put(desk.project / ".mstudio" / "plugins" / "installed.json", R"({"$format":"installed@1","apps":[{"name":"reach","version":"0.1.0","publisher":"","enabled":true}]})");
         const std::string list = std::format(R"(  {{ at: 0, as: "person:ana", request: {{ op: "workbench.area.open", editor: "source", beside: "preview", side: "right" }} }},
   {{ at: 0.3, as: "person:ana", request: {{ op: "workbench.facts.export", file: "{}" }} }},
   {{ at: 0.5, as: "person:ana", request: {{ op: "workbench.plugin.enable", name: "reach", answer: "yes" }} }},

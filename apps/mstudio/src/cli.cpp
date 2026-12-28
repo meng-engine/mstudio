@@ -117,6 +117,7 @@ int operation(std::string_view op, const meng::agent::Arguments& a, const openas
     if (name == "plugin.new") return plugin_new(a, actor, out, err);
     if (name == "plugin.check") return plugin_check(a, out, err);
     if (name == "plugin.index") return plugin_index(a, out, err);
+    if (name == "plugin.back") return plugin_back(a, actor, out, err);
     if (name == "plugin.list") return plugin_list(a, out, err);
     if (name == "plugin.dev") return plugin_dev(a, out, err);
     if (name == "mcp") return omui::cli::serve_mcp(a, err, carried);

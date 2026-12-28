@@ -1,6 +1,6 @@
 # mstudio.plugin.cts
 
-The plugin suite ([workbench.cts](https://github.com/meng-engine/workbench/tree/main/modules/cts)) as Meng Studio runs it: a plugin held in a host that gives `workbench@1` and `studio@1`, beside a workbench with an empty layout.
+The plugin suite ([workbench.cts](https://github.com/meng-engine/workbench/tree/main/modules/cts)) as Meng Studio runs it: a plugin held in a host that has a studio's places (`places.studio`), beside a workbench with an empty layout.
 
 ```cpp
 import mstudio.plugin.cts;

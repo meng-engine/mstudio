@@ -91,7 +91,7 @@ struct EditorType {
     std::vector<std::string> opens;
     std::string plugin;
     bool follows = false;
-    std::string layout{};  // a designer's own interface (EditorContribution::layout); empty: none is entered
+    std::string layout{};  // a designer's own interface (EditorPlace::layout); empty: none is entered
     double share = 0.5;    // of the area it is opened beside, how much it takes: a list or a panel less than half
 };
 
@@ -167,7 +167,7 @@ public:
     [[nodiscard]] meng::agent::Sources& sources() noexcept;
 
     [[nodiscard]] std::string_view name() const noexcept override { return "workbench"; }
-    [[nodiscard]] std::string_view interface_name() const noexcept override { return workbench::workbench_interface; }
+    [[nodiscard]] std::string_view interface_name() const noexcept override { return workbench_interface; }
     [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override { return {.observation = true, .control = true}; }
     [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override;
     [[nodiscard]] meng::agent::control::Guide guide() const noexcept override;

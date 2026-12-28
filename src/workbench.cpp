@@ -558,7 +558,7 @@ constexpr std::array<OwnSetting, 5> own_settings{{
     {"participants.pace", "number", "1", "How fast it is shown: 2 twice as fast, 0.5 half; what is done is done at once whatever this says", {}},
     {"participants.acts", "json", "{}", "How each kind of act is shown, over the theme's, the plugins' and the project's: a table of acts (`acts`), its `travel` with the trail", {}},
     {"window.appearance", "choice", R"("system")", "How the window looks: light, dark, or as the system is", appearance_words},
-    {"window.bar", "text", R"("")", "Which bar is over the window: the plugin whose it is (`contributes.bar`), by its name; none named, the program's own", {}},
+    {"window.bar", "text", R"("")", "Which bar is over the window: the plugin whose it is (`places.studio.bar`), by its name; none named, the program's own", {}},
 }};
 
 // What is a person's to decide (D-455): asked of them, taken from their own hand or from an approval.
@@ -588,7 +588,7 @@ bool persons_yes(const meng::agent::Request& request, meng::agent::Answer& answe
     }
     const auto given = request["approval"].integer();
     const std::string who = openas::format(request.actor);
-    if (rule.approvals->admits(given && *given > 0 ? std::optional<std::uint64_t>(static_cast<std::uint64_t>(*given)) : std::nullopt, who, request.op, request.through, yes.about))
+    if (rule.approvals->admits(given && *given > 0 ? std::optional<std::uint64_t>(static_cast<std::uint64_t>(*given)) : std::nullopt, who, request.op, request.through, yes.about, request.document->root().dump()))
         return true;
     const std::uint64_t waits = rule.approvals->ask({.id = 0, .subject = "workbench", .operation = request.op, .request = request.document->root().dump(), .actor = request.actor,
                                                      .effect = openas::Effect::reversible, .basis = yes.why, .state = {}, .scope = {}, .by = {}, .through = {},
@@ -634,8 +634,10 @@ struct Workbench::Impl {
     }
     void open_kinds(std::string_view editor, const std::vector<EditorType>& types) {
         for (const EditorType& type : types)
-            if (type.id == editor)
+            if (type.id == editor) {
                 for (const std::string& kind : type.opens) (void)plugins->opened(kind);
+                if (type.opens.empty() && !type.plugin.empty()) (void)plugins->activate(type.plugin);    // a card: shown, it runs
+            }
     }
     // How much of the area it opens beside an editor takes (EditorType::share).
     [[nodiscard]] double share_of(std::string_view editor) const {
@@ -653,7 +655,7 @@ struct Workbench::Impl {
         std::vector<EditorType> out = builtin;
         for (const PluginEntry* entry : plugins->plugins()) {
             if (entry->state != PluginState::enabled && entry->state != PluginState::active) continue;
-            for (const EditorContribution& editor : entry->manifest.editors)
+            for (const EditorPlace& editor : editors_of(entry->manifest))
                 if (std::ranges::none_of(out, [&](const EditorType& known) { return known.id == editor.id; }))
                     out.push_back({.id = editor.id, .opens = editor.opens, .plugin = entry->manifest.name, .layout = editor.layout});
         }
@@ -1518,7 +1520,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
         if (operation == "workbench.plugin.describe") {
             const Manifest& manifest = entry->manifest;
             std::string editors;
-            for (const EditorContribution& editor : manifest.editors) editors += std::format("{}{{\"id\":{},\"opens\":{}}}", editors.empty() ? "" : ",", json_text(editor.id), strings_json(editor.opens));
+            for (const EditorPlace& editor : manifest.editors) editors += std::format("{}{{\"id\":{},\"opens\":{}}}", editors.empty() ? "" : ",", json_text(editor.id), strings_json(editor.opens));
             // What else it brings, each where it has some.
             std::string brings;
             const auto listed = [&brings](std::string_view member, const auto& from, auto&& written) {
@@ -1526,18 +1528,17 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
                 for (const auto& each : from) out += (out.empty() ? "" : ",") + written(each);
                 if (!out.empty()) brings += std::format(",\"{}\":[{}]", member, out);
             };
-            listed("panels", manifest.panels, [](const PanelContribution& panel) { return std::format(R"({{"id":{},"place":{}}})", json_text(panel.id), json_text(panel.place)); });
-            listed("cards", manifest.cards, [](const CardContribution& card) { return json_text(card.id); });
-            listed("widgets", manifest.widgets, [](const WidgetContribution& widget) { return json_text(widget.type); });
+            listed("cards", manifest.cards, [](const CardPlace& card) { return json_text(card.id); });
+            listed("widgets", manifest.widgets, [](const WidgetPlace& widget) { return json_text(widget.type); });
             if (!manifest.bar.empty()) brings += std::format(R"(,"bar":{})", json_text(manifest.bar));
             listed("settings", manifest.settings, [](const Setting& setting) { return std::format(R"({{"name":{},"type":{},"default":{}}})", json_text(setting.name), json_text(setting.type), setting.value.empty() ? "null" : setting.value); });
             listed("importers", manifest.importers, [](const std::string& format) { return json_text(format); });
             listed("exporters", manifest.exporters, [](const std::string& format) { return json_text(format); });
             listed("languages", manifest.messages, [](const auto& words) { return json_text(words.first); });
             listed("requires", manifest.requirements, [](const Requirement& needed) { return json_text(std::format("{}@{}", needed.name, needed.range)); });
-            answer.data(std::format(R"({{"name":{},"summary":{},"version":{},"role":{},"tier":{},"base":{},"design":{},"state":{},"author":{},"effects":{},"editors":[{}],"kinds":{},"operations":{}{},"code":"{:016x}","usage":{},"why":{},"service":{}}})",
+            answer.data(std::format(R"({{"name":{},"summary":{},"version":{},"role":{},"tier":{},"places_of":{},"design":{},"state":{},"author":{},"effects":{},"editors":[{}],"kinds":{},"operations":{}{},"code":"{:016x}","usage":{},"why":{},"service":{}}})",
                                     json_text(manifest.name), json_text(manifest.summary), json_text(version_text(manifest.version)), json_text(role_name(manifest.role)),
-                                    json_text(tier_name(manifest.tier)), json_text(manifest.base), json_text(manifest.design), json_text(state_name(entry->state)), json_text(entry->author()),
+                                    json_text(tier_name(manifest.tier)), strings_json(manifest.interfaces), json_text(manifest.design), json_text(state_name(entry->state)), json_text(entry->author()),
                                     strings_json(manifest.effects), editors, strings_json(manifest.kinds), strings_json(manifest.operations), brings, entry->code,
                                     usage_json(entry->usage), entry->why.empty() ? std::string("null") : json_text(entry->why), service_json(entry->service)));
             return answer.result();

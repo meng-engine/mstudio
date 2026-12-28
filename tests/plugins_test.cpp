@@ -18,13 +18,12 @@ namespace {
 
 std::filesystem::path itself;
 
-workbench::Manifest manifest(std::string name, std::vector<std::string> needs = {}, std::string base = "workbench@1") {
+workbench::Manifest manifest(std::string name, std::vector<std::string> needs = {}) {
     workbench::Manifest out;
     out.name = std::move(name);
     out.version = {0, 1, 0};
     out.role = workbench::Role::service;
     out.tier = workbench::Tier::builtin;
-    out.base = std::move(base);
     for (std::string& requirement : needs) out.requirements.push_back({.name = std::move(requirement), .range = "^0.1"});
     return out;
 }
@@ -81,8 +80,8 @@ static UTest cases{"mstudio.plugins", [] {
         const auto directory = std::filesystem::path(temp_dir()) / "plugins" / "trouble";
         std::filesystem::create_directories(directory);
         expect(fatal(mcpplibs::os::fs::write_atomic(directory / "trouble.ops.xdef.json", R"({"$format":"ops@2","ops":{"product":"trouble","doc":"A table","operations":[{"name":"trouble.say","effect":"read","summary":"Say something","result":"json"}]}})").has_value()));
-        expect(fatal(mcpplibs::os::fs::write_atomic(directory / "trouble.plugin.xdef.json",
-                                                    std::format(R"({{"$format":"plugin@1","plugin":{{"name":"trouble","version":"0.1.0","role":"service","tier":"service","entry":{},"arguments":["--serve"],"catalogs":["trouble.ops.xdef.json"],"effects":["read"]}}}})",
+        expect(fatal(mcpplibs::os::fs::write_atomic(directory / "trouble.app.xdef.json",
+                                                    std::format(R"({{"$format":"app@1","app":{{"name":"trouble","version":"0.1.0","entry":{},"arguments":["--serve"],"catalogs":["trouble.ops.xdef.json"],"effects":["read"]}}}})",
                                                                 mlibs::quote::json(mcpplibs::os::fs::utf8(itself)))).has_value()));
         workbench::PluginHost host{mstudio::host_options()};
         const auto problems = host.discover(directory.parent_path());

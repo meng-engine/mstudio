@@ -1,4 +1,4 @@
-import { operation } from "workbench/plugin";
+import { operation } from "omui/app";
 import { contrast, nearest, parse } from "./colour.ts";
 
 type Pair = { ink: string; paper: string };

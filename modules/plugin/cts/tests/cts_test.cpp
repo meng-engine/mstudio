@@ -27,13 +27,14 @@ static UTest cases{"mstudio.plugin.cts", [] {
 
     "a plugin of a desktop's is refused, saying what Meng Studio gives"_test = [] {
         const auto directory = made("finder", workbench::Role::view);
-        const auto file = directory / "finder.plugin.xdef.ts";
+        const auto file = directory / "finder.app.xdef.ts";
         std::string text = mcpplibs::os::fs::read(file).value_or("");
-        text.replace(text.find("studio@1"), 8, "desk@1");
+        text.replace(text.find("studio: {"), 9, "desk: {");
+        text.replace(text.find("  entry: "), text.find("  places: ") - text.find("  entry: "), "");
         text.replace(text.find("editors: ["), 10, "find: [");
         text.replace(text.find("opens: [\"finder\"], "), std::string_view("opens: [\"finder\"], ").size(), "");
         expect(mcpplibs::os::fs::write_atomic(file, text).has_value());
         const auto tally = plugin_cts::check(directory);
-        expect(!tally.ok() && tally.text().contains("made for desk@1, a desktop; this host gives workbench@1, studio@1")) << tally.text();
+        expect(!tally.ok() && tally.text().contains("has views for a desktop, and none of its places are here")) << tally.text();
     };
 }};

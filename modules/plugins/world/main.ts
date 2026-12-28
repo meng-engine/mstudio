@@ -1,7 +1,7 @@
 // The world panel's code: the seats and the consequences of a world of meng's (the subject `world`), read as an agent
 // reads them, and play, stop and step sent as its requests. It keeps no state; the person sits through Meng Studio's
 // `studio.sit`, in the view.
-import { operation, request } from "workbench/plugin";
+import { operation, request } from "omui/app";
 
 type Asked = Record<string, unknown>;
 type Seat = { at: string; view: string; tier: string; sitter: string | null };

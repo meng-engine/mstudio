@@ -1221,9 +1221,9 @@ static UTest cases{"mstudio.editors", [] {
         const auto at = std::filesystem::path(temp_dir()) / "plugins" / "helper.count";
         std::filesystem::create_directories(at);
         const auto put = [&](std::string_view name, std::string_view text) { expect(fatal(mcpplibs::os::fs::write_atomic(at / name, text).has_value())); };
-        put("helper.count.plugin.xdef.json", R"({"$format":"plugin@1","plugin":{"name":"helper.count","summary":"Counts what it is asked","version":"0.1.0","role":"service","tier":"script","entry":"main.ts","catalogs":["count.ops.xdef.json"],"effects":["read"],"author":"agent:helper"}})");
+        put("helper.count.app.xdef.json", R"({"$format":"app@1","app":{"name":"helper.count","summary":"Counts what it is asked","version":"0.1.0","entry":"main.ts","catalogs":["count.ops.xdef.json"],"effects":["read"],"author":"agent:helper"}})");
         put("count.ops.xdef.json", R"({"$format":"ops@2","ops":{"product":"count","doc":"Counts","operations":[{"name":"count.up","effect":"read","summary":"One more","result":"json"}]}})");
-        put("main.ts", R"(import { operation } from "workbench/plugin"; let count = 0; operation("count.up", () => ({ count: ++count }));)");
+        put("main.ts", R"(import { operation } from "omui/app"; let count = 0; operation("count.up", () => ({ count: ++count }));)");
         expect(fatal(desk.workbench.plugins().discover(at.parent_path()).empty()));
         expect(desk.studio->ask(R"({"op":"workbench.area.switch","area":"outline","editor":"plugins"})").done);
         const auto look = [&] {

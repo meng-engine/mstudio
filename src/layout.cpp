@@ -27,8 +27,8 @@ bool word(std::string_view id) {
     return !id.empty() && std::ranges::all_of(id, [](char letter) { return std::isalnum(static_cast<unsigned char>(letter)) || letter == '-' || letter == '_' || letter == '.'; });
 }
 
-struct Reading : TextReader {
-    using TextReader::TextReader;
+struct Reading : omui::app::TextReader {
+    using omui::app::TextReader::TextReader;
     std::set<std::string> ids;
 
     // An area's or a card's id: a word, once in the whole layout.
@@ -204,7 +204,7 @@ Area* find_area(Layout& layout, std::string_view id) {
 }
 
 std::expected<Layout, std::vector<mlibs::json::Problem>> read_layout(std::string_view snapshot, std::string_view file) {
-    auto document = snapshot_of(snapshot, file, "workbench", "export default defineWorkbench({ … }) from \"mstudio/define\"");
+    auto document = omui::app::snapshot_of(snapshot, file, "workbench", "export default defineWorkbench({ … }) from \"mstudio/define\"");
     if (!document) return std::unexpected(std::move(document.error()));
     Reading reader(*document);
     const auto root = document->root();
@@ -253,19 +253,25 @@ std::expected<Manifest, std::vector<mlibs::json::Problem>> plugin_manifest(const
         if (const std::string& layout = manifest->editors[at].layout; !layout.empty())
             if (const auto read = designer_layout(layout); !read)
                 for (const mlibs::json::Problem& problem : read.error())
-                    problems.push_back({.at = std::format("/plugin/contributes/editors/{}/layout", at),
+                    problems.push_back({.at = std::format("/app/places/studio/editors/{}/layout", at),
                                         .message = std::format("{}: its layout: {}", mcpplibs::os::fs::generic_utf8(file), problem.message), .hint = problem.hint});
     if (!problems.empty()) return std::unexpected(std::move(problems));
+    // A window of its own is, here, an editor of the same name: shown in an area or as a card.
+    for (const auto& window : manifest->windows)
+        if (std::ranges::none_of(manifest->editors, [&](const auto& editor) { return editor.id == window.id; })) manifest->editors.push_back({.id = window.id, .opens = {}, .view = window.view, .layout = {}});
     return manifest;
 }
 
-std::vector<std::string> given_interfaces() { return {std::string(workbench_interface), "studio@1"}; }
-
+std::vector<EditorPlace> editors_of(const Manifest& application) {
+    auto out = application.editors;
+    for (const auto& card : application.cards) out.push_back({.id = card.id == application.name ? card.id : std::format("{}.{}", application.name, card.id), .opens = {}, .view = card.view, .layout = {}});
+    return out;
+}
 HostOptions host_options() {
     HostOptions options;
     options.product = "mstudio";
     options.read = &plugin_manifest;
-    options.gives = given_interfaces();
+    options.gives = {"studio@1"};
     return options;
 }
 

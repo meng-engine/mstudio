@@ -53,7 +53,7 @@ std::filesystem::path made(std::string_view test, std::string name, std::string 
 struct Held {
     workbench::PluginHost host{mstudio::host_options()};
     std::unique_ptr<mstudio::Workbench> workbench;
-    std::unique_ptr<mstudio::PluginDesign> design;
+    std::unique_ptr<workbench::PluginDesign> design;
     std::shared_ptr<meng::agent::control::Levels> levels = std::make_shared<meng::agent::control::Levels>();
     explicit Held(const std::filesystem::path& directory) {
         workbench = std::make_unique<mstudio::Workbench>(mstudio::Layout{}, host);
@@ -62,7 +62,7 @@ struct Held {
         expect(name.has_value());
         (void)host.enable(*name);
         expect(host.activate(*name).has_value());
-        design = std::make_unique<mstudio::PluginDesign>(host, *name);
+        design = std::make_unique<workbench::PluginDesign>(host, *name);
     }
     std::vector<agent::Subject*> subjects() {
         std::vector<agent::Subject*> out{workbench.get(), design.get()};
@@ -192,7 +192,7 @@ static UTest cases{"mstudio.plugin_design", [] {
         workbench::PluginHost host{mstudio::host_options()};
         mstudio::Workbench workbench(mstudio::Layout{}, host);
         (void)host.discover_plugin(directory);
-        mstudio::PluginDesign design(host, "notes");
+        workbench::PluginDesign design(host, "notes");
         expect(host.find("notes")->author() == "agent:helper");
         agent::SubjectSession agent_session({&workbench}, {.actor = {openas::Kind::agent, "other", {}}});
         const Reply by_agent = ask(agent_session, R"({"op":"workbench.plugin.enable","name":"notes"})");
@@ -208,10 +208,10 @@ static UTest cases{"mstudio.plugin_design", [] {
         std::error_code error;
         std::filesystem::remove_all(project, error);
         expect(workbench::write_plugin(project / "plugins" / "notes", {.name = "notes", .role = workbench::Role::view, .tier = workbench::Tier::script}).has_value());
-        workbench::PluginHost host({.gives = mstudio::given_interfaces(), .project = project});
+        workbench::PluginHost host({.gives = {"studio@1"}, .project = project});
         expect(fatal(host.discover_plugin(project / "plugins" / "notes").has_value()));
         expect(host.agree("notes").has_value() && host.enable("notes").has_value() && host.activate("notes").has_value());
-        mstudio::PluginFiles files(host, project, {".view.xdef.ts"});
+        workbench::PluginFiles files(host, {.directory = project, .held = {".view.xdef.ts"}});
         mstudio::ProjectHistory history([&] { return std::vector<agent::Subject*>{&files}; }, project / ".mstudio" / "history");
         history.on_ask([&](const meng::agent::Request& request) { files.by(request.actor, request.joined); });
         agent::SubjectSession helper({&history, &files}, {.actor = {openas::Kind::agent, "helper", {}}, .changes = std::make_shared<agent::Changes>()});
@@ -222,11 +222,11 @@ static UTest cases{"mstudio.plugin_design", [] {
         const Reply told = ask(looks, R"({"op":"workbench.plugin.describe","name":"notes"})");
         expect(told.data.contains(R"("languages":["en","zh-Hans"])") && !told.data.contains("\"bar\"")) << told.data;
 
-        const std::string at = "plugin/plugins/notes/notes.plugin.xdef.ts";
-        const auto manifest = project / "plugins" / "notes" / "notes.plugin.xdef.ts";
+        const std::string at = "plugin/plugins/notes/notes.app.xdef.ts";
+        const auto manifest = project / "plugins" / "notes" / "notes.app.xdef.ts";
         const std::string was = read(manifest);
         const auto texts = files.sources()->texts();
-        expect(texts.contains("plugins/notes/notes.plugin.xdef.ts") && std::ranges::none_of(texts, [](const auto& one) { return one.first.ends_with(".view.xdef.ts"); }));
+        expect(texts.contains("plugins/notes/notes.app.xdef.ts") && std::ranges::none_of(texts, [](const auto& one) { return one.first.ends_with(".view.xdef.ts"); }));
         const auto listed = files.children("plugins/notes");
         expect(listed && std::ranges::contains(*listed, "manifest", &agent::DesignNode::kind));
 
@@ -259,12 +259,12 @@ static UTest cases{"mstudio.plugin_design", [] {
         // A new one is found, not run; a file of none is refused, and so is taking one away whole.
         std::string another = was;
         for (auto place = another.find("\"notes"); place != std::string::npos; place = another.find("\"notes", place + 1)) another.replace(place, 6, "\"lists");
-        const Reply made = ask(helper, std::format(R"({{"op":"project.edit","texts":{{"plugin/plugins/lists/lists.plugin.xdef.ts":{}}}}})", agent::json_text(another)));
+        const Reply made = ask(helper, std::format(R"({{"op":"project.edit","texts":{{"plugin/plugins/lists/lists.app.xdef.ts":{}}}}})", agent::json_text(another)));
         expect(made.done && host.find("lists") && host.find("lists")->state == workbench::PluginState::found) << made.text;
         const Reply nowhere = ask(helper, R"({"op":"project.edit","texts":{"plugin/elsewhere/a.ts":"1"}})");
         expect(!nowhere.done && nowhere.text.contains("manifest")) << nowhere.text;
-        const Reply gone = ask(helper, R"({"op":"project.edit","texts":{"plugin/plugins/lists/lists.plugin.xdef.ts":null}})");
-        expect(!gone.done && gone.text.contains("directory") && std::filesystem::exists(project / "plugins" / "lists" / "lists.plugin.xdef.ts")) << gone.text;
+        const Reply gone = ask(helper, R"({"op":"project.edit","texts":{"plugin/plugins/lists/lists.app.xdef.ts":null}})");
+        expect(!gone.done && gone.text.contains("directory") && std::filesystem::exists(project / "plugins" / "lists" / "lists.app.xdef.ts")) << gone.text;
     };
 
     "a script's state hash is read again only after something may have changed it"_test = [] {

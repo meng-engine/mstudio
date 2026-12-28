@@ -4,7 +4,7 @@
 // reading (`rig.weights`, `document.character`) and changed by its own requests: an insert, a remove, a property's
 // write, `rig.paint` and `rig.key`, `document.key`. Each answer carries the request that takes the change back. It keeps what its
 // view shows: the bone, the mesh and the clip chosen, the brush's way and the 3D handles' tool.
-import { operation, request, state } from "workbench/plugin";
+import { operation, request, state } from "omui/app";
 
 type Asked = Record<string, unknown>;
 type Property = { name: string; type: string; value: unknown; write?: Asked | string };

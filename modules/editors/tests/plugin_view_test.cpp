@@ -53,7 +53,7 @@ mstudio::Layout one_area(std::string editor) {
 struct Window {
     workbench::PluginHost host{mstudio::host_options()};
     std::unique_ptr<mstudio::Workbench> workbench;
-    std::unique_ptr<mstudio::PluginDesign> design;
+    std::unique_ptr<workbench::PluginDesign> design;
     std::unique_ptr<editors::Studio> studio;
     omui::Headless headless{[] {
         omui::HeadlessOptions options;
@@ -67,7 +67,7 @@ struct Window {
         expect(fatal(host.activate(*name).has_value()));
         workbench = std::make_unique<mstudio::Workbench>(one_area(*name), host);
         editors::add_editors(*workbench);
-        design = std::make_unique<mstudio::PluginDesign>(host, *name);
+        design = std::make_unique<workbench::PluginDesign>(host, *name);
         studio = std::make_unique<editors::Studio>(*workbench, std::vector<agent::Subject*>{design.get()});
         editors::attach(*studio, headless.runtime());
         headless.mount("main", editors::window(*studio));
@@ -116,6 +116,16 @@ static UTest cases{"mstudio.editors.plugin", [] {
         expect(mcpplibs::os::fs::read(file).value_or("") == before) << "the bytes back";
         window.headless.settle();
         expect(window.text("notes.title") == "notes notes") << window.text("notes.title");
+    };
+
+    "a card of an application's, as it is given to any program: drawn where a card is put, its button asks what an agent asks"_test = [] {
+        const auto tally = std::filesystem::path(std::source_location::current().file_name()).parent_path() / "../../../../omui/modules/app/examples/tally";
+        Window window(tally.lexically_normal());
+        expect(window.node("tally.more") != omui::NodeId{}) << window.text("area.tally.missing");
+        expect(fatal(window.press("tally.more"))) << "+1";
+        expect(window.text("tally.count") == "1") << window.text("tally.count");
+        const auto types = window.workbench->editors();
+        expect(std::ranges::any_of(types, [](const auto& type) { return type.id == "tally" && type.plugin == "tally" && type.opens.empty(); })) << "one of the types a card is put on the canvas by";
     };
 
     "the commits: the plugin's branches and log; a commit pressed shows its lines; its state seen, a branch made there, what runs committed; a branch merged, what both changed settled by a press"_test = [] {

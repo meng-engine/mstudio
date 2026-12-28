@@ -2,7 +2,7 @@
 // one: what this is, what goes on, who is here and what they may, what is in use and how it runs, each an icon and at
 // most a few words, the rest on the card it opens as it is pointed at. All of it is read from `workbench.status`, one
 // reading for people and agents. This is the program's own, there with the window's first frame; the person may put a
-// plugin's in its place (`contributes.bar`, a view document; the setting `window.bar`), which is given what this one
+// plugin's in its place (`places.studio.bar`, a view document; the setting `window.bar`), which is given what this one
 // shows. Mui at its start is the program's in both, over whatever is there; on her card is what no bar takes away.
 module mstudio.editors;
 

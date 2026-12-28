@@ -36,7 +36,6 @@ namespace mstudio {
     std::string name;
     std::vector<Domain> domains;
     std::vector<std::filesystem::path> plugins;
-    std::vector<std::string> installed;
     std::filesystem::path agreements;
     std::filesystem::path carried;
     std::string document;

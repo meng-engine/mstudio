@@ -22,7 +22,8 @@ struct Studio final : workbench::cts::Beside {
 workbench::cts::Room room() {
     return {.options = &host_options, .beside = [](workbench::PluginHost& host, std::shared_ptr<meng::agent::control::Levels> levels) -> std::unique_ptr<workbench::cts::Beside> {
                 return std::make_unique<Studio>(host, std::move(levels));
-            }, .files = [](workbench::PluginHost& host, std::string name) -> std::unique_ptr<meng::agent::DesignSubject> { return std::make_unique<PluginDesign>(host, std::move(name)); }};
+            },
+            .given = {.signals = {bar_given.begin(), bar_given.end()}, .models = {bar_models.begin(), bar_models.end()}, .places = {bar_places.begin(), bar_places.end()}}};
 }
 
 void declare(const std::filesystem::path& directory, std::vector<Provided> provided, std::source_location at) {

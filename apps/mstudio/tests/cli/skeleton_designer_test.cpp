@@ -27,7 +27,7 @@ namespace {
 std::filesystem::path plugin_source_of() {
     const std::filesystem::path repository = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path().parent_path().parent_path();
     for (const std::filesystem::path& package : {repository, repository / "modules"})
-        if (std::filesystem::exists(package / "modules" / "plugins" / "skeleton" / "skeleton.designer.plugin.xdef.ts")) return package / "modules" / "plugins" / "skeleton";
+        if (std::filesystem::exists(package / "modules" / "plugins" / "skeleton" / "skeleton.designer.app.xdef.ts")) return package / "modules" / "plugins" / "skeleton";
     return repository / "modules" / "plugins" / "skeleton";
 }
 const std::filesystem::path plugin_source = plugin_source_of();
@@ -92,7 +92,7 @@ workbench::Manifest manifest_of(std::string name, workbench::Role role) {
 // The workbench's window over the project: hanim's documents and rigs, the designer in an area showing the arm.
 struct Window {
     std::vector<agent::Subject*> held;
-    workbench::PluginHost host{{.gives = mstudio::given_interfaces(),
+    workbench::PluginHost host{{.gives = {"studio@1"},
                               .request = [this](const workbench::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
                               .limits = {},
                               .told = {},

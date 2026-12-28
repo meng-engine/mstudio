@@ -3,7 +3,7 @@
 // steps by and the clip whose curves and properties it shows. It writes no timeline itself: its view sends each edit
 // as the person's request — a clip's start and length the timeline's own `timeline.edit`, keys through the editors'
 // `studio.keys` (each changed property by its own write, in one transaction).
-import { operation, request, state } from "workbench/plugin";
+import { operation, request, state } from "omui/app";
 
 let snap = 1;
 let clip = "";

@@ -83,7 +83,7 @@ static UTest cases{"mstudio.plugins", [] {
 
         // Opened: a colour named; opened again, it is there. (Installed by the person, so theirs to run.)
         const auto open = [&] {
-            auto opened = mstudio::Project::open({.directory = project, .domains = {mstudio::animation()}, .installed = {"contrast", "palette"}, .agreements = workbench::user_agreements("mstudio")});
+            auto opened = mstudio::Project::open({.directory = project, .domains = {mstudio::animation()}, .agreements = workbench::user_agreements("mstudio")});
             expect(fatal(opened.has_value())) << (opened ? "" : opened.error());
             expect(fatal((*opened)->plugins().activate("palette").has_value())) << (*opened)->plugins().find("palette")->why;
             return std::move(*opened);

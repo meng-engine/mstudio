@@ -6,7 +6,6 @@
 // for a participant that cannot reach the authority, ciphertext alone.
 module mstudio.cli;
 
-import :key;
 import std;
 import mcpplibs.os;
 import mlibs.crypto;
@@ -25,7 +24,7 @@ using meng::agent::json_text;
 // An identity: a file holding its seed as hex, or the keyring's under `account` (made there on first use), or — the
 // keyring unavailable — one for this run alone (said).
 std::expected<mlibs::crypto::SigningKey, std::string> identity_of(const std::optional<std::string>& file, std::string_view account, std::ostream& err) {
-    auto found = key_of(file, account);
+    auto found = mlibs::crypto::key_of(file.transform([](const std::string& named) { return os::fs::from_utf8(named); }), {.service = "mstudio", .account = account});
     if (!found) return std::unexpected(std::move(found.error()));
     if (found->not_kept) err << std::format("mstudio: the keyring keeps no key ({}): this run's identity is its own; `--key FILE` keeps one\n", *found->not_kept);
     return std::move(found->key);

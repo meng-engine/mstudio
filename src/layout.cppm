@@ -74,15 +74,31 @@ struct Layout {
 // A layout from its snapshot (`{"$format":"workbench@1","workbench":{…}}`) or its declaration.
 [[nodiscard]] std::expected<Layout, std::vector<mlibs::json::Problem>> read_layout(std::string_view snapshot, std::string_view file);
 [[nodiscard]] std::expected<Layout, std::vector<mlibs::json::Problem>> load_layout(const std::filesystem::path& file);
-// A designer's own layout, as an editor's contribution gives it (plugin.cppm): the root of a window.
+// A designer's own layout, as its editor's place gives it (`omui::app::EditorPlace`): the root of a window.
 [[nodiscard]] std::expected<LayoutNode, std::vector<mlibs::json::Problem>> designer_layout(std::string_view node);
-// A plugin's manifest (workbench::load_manifest), each designer's layout in it read too: one that does not read is a
+// A plugin's manifest (omui::app::load_manifest), each designer's layout in it read too: one that does not read is a
 // problem at its place.
 [[nodiscard]] std::expected<workbench::Manifest, std::vector<mlibs::json::Problem>> plugin_manifest(const std::filesystem::path& file);
+// The types of editor an application has for the workbench: its studio editors, and each of its cards, which opens nothing and
+// goes by the application's name (`tally`; a second card's, `tally.week`).
+[[nodiscard]] std::vector<workbench::EditorPlace> editors_of(const workbench::Manifest& application);
 // The options of a host of Meng Studio's plugins: its name, its manifests; the rest is the caller's.
 [[nodiscard]] workbench::HostOptions host_options();
-// The interfaces it gives a plugin: every workbench's, and the places of a program where things are made.
-[[nodiscard]] std::vector<std::string> given_interfaces();
+// The format of a layout, and the protocol of the workbench's subject.
+inline constexpr std::string_view workbench_interface = "workbench@1";
+// A plugin's bar over the window in place of the program's own (`places.studio.bar`, a view document; the person's setting
+// `window.bar` names the plugin whose bar it is). It is all the plugin's but the program's mark at its start, which stands over
+// it, and on whose card is what no bar takes away: who may do what here, how it is stopped, what waits for the person, the
+// usual bar again. These are the program's own items, a slot each, for a document that would rather place them than draw its own:
+inline constexpr std::array<std::string_view, 5> bar_places{"people", "waiting", "level", "stop", "review"};
+// What it is given to show, as `provided` signals: `room` {start, end} what is taken at its ends (the window's own buttons
+// and corners, the mark); `status` all that `workbench.status` answers; `project` {title, kept, tone, shared}; `now` {who,
+// name, number, words, mine, seconds}, `who` "" where nothing is news; `busy`; `steps` {back, again} what the person may
+// take back and do again; `reviewing`; `keys` {find, save, undo, redo} as this system writes them. What its items do are
+// verbs: `studio.find`, `studio.save`, `studio.undo`, `studio.redo`, `studio.open` {editor}.
+inline constexpr std::array<std::string_view, 8> bar_given{"room", "status", "project", "now", "busy", "steps", "reviewing", "keys"};
+// … and the lists of the status as models, a row each as it is there, for its loops.
+inline constexpr std::array<std::string_view, 3> bar_models{"people", "plugins", "jobs"};
 // Every area of a node, to change.
 void each_area(LayoutNode& node, const std::function<void(Area&)>& tell);
 // The layout as its snapshot: what `workbench.layout.get` answers and a file keeps. The same layout, the same bytes.

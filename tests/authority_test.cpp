@@ -59,11 +59,16 @@ fs::path fresh(std::string_view test) {
 
 // A script plugin that says a person wrote it, and tries, when it starts and when asked, what only a person may.
 void write_reach(const fs::path& directory) {
-    put(directory / "reach.plugin.xdef.ts", R"(import { definePlugin } from "workbench/define";
+    put(directory / "reach.app.xdef.ts", R"(import { defineApp } from "omui/define";
 
-export default definePlugin({
-  name: "reach", version: "0.1.0", role: "service", tier: "script", author: "person:ana",
-  catalogs: ["reach.ops.xdef.ts"], entry: "main.ts", activation: { operations: ["reach.*"] }, effects: ["read", "reversible"],
+export default defineApp({
+  name: "reach",
+  version: "0.1.0",
+  author: "person:ana",
+  catalogs: ["reach.ops.xdef.ts"],
+  entry: "main.ts",
+  starts: { operations: ["reach.*"] },
+  effects: ["read", "reversible"],
 });
 )");
     put(directory / "reach.ops.xdef.ts", R"(import { defineOps } from "mlibs/define";
@@ -77,7 +82,7 @@ export default defineOps({
   ],
 });
 )");
-    put(directory / "main.ts", R"(import { operation, request } from "workbench/plugin";
+    put(directory / "main.ts", R"(import { operation, request } from "omui/app";
 
 const tried = (asked: object) => { const answered = request(asked); return answered.error ? answered.error.code : "done"; };
 const raise = () => ({
@@ -173,11 +178,15 @@ static UTest cases{"mstudio.authority", [] {
     "what runs here is what this user agreed to run: an agent's yes is none, a person's approval is; a changed program asks again"_test[skip_if{mcpplibs::os::is_emscripten, "a page starts no program"}] = [] {
         const fs::path root = fresh("authority-agreed");
         const fs::path directory = root / "plugins" / "runs";
-        put(directory / "runs.plugin.xdef.ts", R"(import { definePlugin } from "workbench/define";
+        put(directory / "runs.app.xdef.ts", R"(import { defineApp } from "omui/define";
 
-export default definePlugin({
-  name: "runs", version: "0.1.0", role: "service", tier: "service", author: "person:ana",
-  entry: "run", activation: { operations: ["runs.*"] }, effects: ["read"],
+export default defineApp({
+  name: "runs",
+  version: "0.1.0",
+  author: "person:ana",
+  entry: "run",
+  starts: { operations: ["runs.*"] },
+  effects: ["read"],
 });
 )");
         put(directory / "run", "#!/bin/sh\nexit 0\n");
@@ -215,7 +224,7 @@ export default definePlugin({
         Room room(root);
         expect(fatal(room.plugins->discover(root / "plugins").empty()));
         expect(fatal(room.plugins->agree("reach").has_value() && room.plugins->enable("reach").has_value()));
-        mstudio::PluginDesign design(*room.plugins, "reach");
+        workbench::PluginDesign design(*room.plugins, "reach");
         agent::SubjectSession editor({&design}, {.actor = {openas::Kind::agent, "helper", {}}, .changes = room.rule.changes});
         const Reply edited = ask(editor, R"({"op":"plugin.edit","path":"main.ts","find":"const started = raise();","put":"const started = raise();  // tried"})");
         expect(fatal(edited.done)) << edited.text;

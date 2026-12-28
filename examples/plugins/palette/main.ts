@@ -1,4 +1,4 @@
-import { design, operation, request, state } from "workbench/plugin";
+import { design, operation, request, state } from "omui/app";
 
 type Colour = { name: string; value: string };
 let colours: Colour[] = [

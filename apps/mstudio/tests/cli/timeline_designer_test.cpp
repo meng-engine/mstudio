@@ -28,7 +28,7 @@ namespace {
 std::filesystem::path plugin_source_of() {
     const std::filesystem::path repository = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path().parent_path().parent_path();
     for (const std::filesystem::path& package : {repository, repository / "modules"})
-        if (std::filesystem::exists(package / "modules" / "plugins" / "animation" / "animation.timeline.plugin.xdef.ts")) return package / "modules" / "plugins" / "animation";
+        if (std::filesystem::exists(package / "modules" / "plugins" / "animation" / "animation.timeline.app.xdef.ts")) return package / "modules" / "plugins" / "animation";
     return repository / "modules" / "plugins" / "animation";
 }
 const std::filesystem::path plugin_source = plugin_source_of();
@@ -106,14 +106,14 @@ workbench::Manifest documents_manifest() {
 // The workbench's window over the project: hanim's timelines designed, the designer in an area showing `promo` at 1 s.
 struct Window {
     std::vector<agent::Subject*> held;
-    workbench::PluginHost host{{.gives = mstudio::given_interfaces(),
+    workbench::PluginHost host{{.gives = {"studio@1"},
                               .request = [this](const workbench::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
                               .limits = {},
                               .told = {},
                               .author_cap = {}}};
     hanim::timeline::tool::Timelines timelines;
     std::unique_ptr<mstudio::Workbench> workbench;
-    std::unique_ptr<mstudio::PluginDesign> design;
+    std::unique_ptr<workbench::PluginDesign> design;
     std::unique_ptr<editors::Studio> studio;
     std::shared_ptr<meng::agent::control::Levels> levels = std::make_shared<meng::agent::control::Levels>();
     omui::Headless headless{[] {
@@ -143,7 +143,7 @@ struct Window {
         editors::add_editors(*workbench);
         (void)host.enable(*name);
         if (designer) expect(fatal(host.find(*name)->state == workbench::PluginState::active)) << "an area that opens a timeline activates it once it is enabled";
-        design = std::make_unique<mstudio::PluginDesign>(host, *name);
+        design = std::make_unique<workbench::PluginDesign>(host, *name);
         held = {workbench.get()};
         std::ranges::copy(host.subjects(), std::back_inserter(held));  // the timelines among them, through the lent plugin
         studio = std::make_unique<editors::Studio>(*workbench, std::vector<agent::Subject*>{&timelines});

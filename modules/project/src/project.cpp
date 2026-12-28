@@ -180,7 +180,7 @@ namespace {
 // The files of the project's own plugins, as one of its domains.
 struct PluginFilesDomain final : Plugin {
     PluginFiles files;
-    PluginFilesDomain(PluginHost& host, const std::filesystem::path& directory) : files(host, directory, {".view.xdef.ts", ".view.xdef.json"}) {}
+    PluginFilesDomain(PluginHost& host, const std::filesystem::path& directory) : files(host, {.directory = directory, .held = {".view.xdef.ts", ".view.xdef.json"}}) {}
     std::vector<meng::agent::Subject*> subjects() override { return {&files}; }
 };
 
@@ -513,12 +513,14 @@ std::expected<std::unique_ptr<Project>, std::string> Project::open(Opening openi
     }
     // What the project lists as installed is its own say: enabled where this user agreed to it (D-455).
     std::string unagreed;
-    if (const auto installed = dir / ".mstudio" / "plugins"; std::filesystem::is_directory(mcpplibs::os::fs::extended(installed), error)) {
-        discover(installed);
-        for (const std::string& name : opening.installed) {
-            if (!plugins.find(name) || plugins.agreed(name)) enable(name);
-            else unagreed += std::format("{}`{}`", unagreed.empty() ? "" : ", ", name);
-        }
+    const std::vector<omui::app::Installed> installed = omui::app::Applications(dir / ".mstudio" / "plugins").all();
+    for (const omui::app::Installed& one : installed)
+        if (const auto found = plugins.discover_plugin(one.directory); !found)
+            for (const mlibs::json::Problem& problem : found.error()) told(problem.message);
+    for (const omui::app::Installed& one : installed) {
+        if (!one.enabled || !plugins.find(one.name)) continue;
+        if (plugins.agreed(one.name)) enable(one.name);
+        else unagreed += std::format("{}`{}`", unagreed.empty() ? "" : ", ", one.name);
     }
     if (!unagreed.empty())
         told(std::format("this project lists {} as installed and you have not agreed to run it: found, not enabled. Enabling it in the window (Plugins) is the agreement, or "
@@ -533,7 +535,7 @@ std::expected<std::unique_ptr<Project>, std::string> Project::open(Opening openi
             if (!folder.is_directory()) continue;
             const bool there = std::ranges::any_of(std::filesystem::directory_iterator(folder.path()), [&](const auto& file) {
                 const std::string name = mcpplibs::os::fs::utf8(file.path().filename());
-                const auto end = name.find(".plugin.xdef.");
+                const auto end = name.find(".app.xdef.");
                 return end != std::string::npos && plugins.find(name.substr(0, end)) != nullptr;
             });
             if (there) continue;

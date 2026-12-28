@@ -30,15 +30,6 @@ std::optional<Tier> tier_of(std::string_view text) {
     return std::nullopt;
 }
 
-bool has_manifest(const std::filesystem::path& directory) {
-    std::error_code error;
-    for (const auto& file : std::filesystem::directory_iterator(mcpplibs::os::fs::extended(directory), error)) {
-        const std::string name = mcpplibs::os::fs::utf8(file.path().filename());
-        if (name.ends_with(".plugin.xdef.ts") || name.ends_with(".plugin.xdef.json")) return true;
-    }
-    return false;
-}
-
 // A session made again for each request over the subjects served now (a reload makes the plugin's subject anew),
 // the conversation's books — facts, changes, its latest data — kept across them: an `undo` takes back what the
 // request before it changed.
@@ -98,9 +89,8 @@ int plugin_new(const meng::agent::Arguments& arguments, const openas::Actor& act
 
 int plugin_check(const meng::agent::Arguments& arguments, std::ostream& out, std::ostream& err) {
     const std::filesystem::path directory = mcpplibs::os::fs::from_utf8(arguments.value("dir").value_or("."));
-    if (!std::filesystem::is_directory(mcpplibs::os::fs::extended(directory)) || !has_manifest(directory)) {
-        err << std::format("mstudio plugin check: no plugin in `{}`: a plugin's directory holds its <name>.plugin.xdef.ts (`mstudio plugin new NAME` writes one)\n",
-                           mcpplibs::os::fs::generic_utf8(directory));
+    if (const auto manifest = omui::app::manifest_in(directory); !manifest) {
+        err << std::format("mstudio plugin check: {} (`mstudio plugin new NAME` writes one)\n", manifest.error());
         return 2;
     }
     mstudio::editors::register_components();
@@ -126,7 +116,9 @@ int plugin_dev(const meng::agent::Arguments& arguments, std::ostream& out, std::
         std::ranges::copy(held->subjects(), std::back_inserter(out_subjects));
         return out_subjects;
     };
-    PluginHost host({.gives = given_interfaces(),
+    PluginHost host({.product = "mstudio",
+                     .read = &plugin_manifest,
+                     .gives = {"studio@1"},
                      .request = [&](const Manifest& plugin, std::string_view request) { return answer_plugin(plugin, request, subjects()); },
                      .limits = {},
                      .told = {},

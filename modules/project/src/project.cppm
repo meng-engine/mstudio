@@ -79,7 +79,6 @@ struct Opening {
     std::string name;                                // what the window calls it (none: its directory's name)
     std::vector<Domain> domains;                     // each enabled, in order: the editors open the first's documents first
     std::vector<std::filesystem::path> plugins;      // directories of script plugins, each enabled (given by who opens it: their agreement)
-    std::vector<std::string> installed;              // the plugins the project lists from .mstudio/plugins: enabled where this user agreed to them
     // What this user agreed to run (D-455): `workbench::user_agreements("mstudio")` for a program of theirs; empty: nothing kept,
     // so what a project lists is found and waits for a person.
     std::filesystem::path agreements;

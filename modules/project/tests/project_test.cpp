@@ -480,24 +480,25 @@ UTest cases{"mstudio.project", [] {
 
     "what a project lists as installed runs where this user agreed to it: else it is found, said once, and waits for them"_test = [] {
         const auto directory = made();
-        const auto plugin = directory / ".mstudio" / "plugins" / "reach";
+        const auto plugin = directory / ".mstudio" / "plugins" / "reach" / "0.1.0";
         std::filesystem::create_directories(mcpplibs::os::fs::extended(plugin));
         const auto put = [](const std::filesystem::path& file, std::string_view text) { expect(fatal(mcpplibs::os::fs::write_atomic(file, text).has_value())); };
-        put(plugin / "reach.plugin.xdef.ts", R"(import { definePlugin } from "workbench/define";
-export default definePlugin({ name: "reach", version: "0.1.0", role: "service", tier: "script", catalogs: ["reach.ops.xdef.ts"], entry: "main.ts", effects: ["read"] });
+        put(plugin / "reach.app.xdef.ts", R"(import { defineApp } from "omui/define";
+export default defineApp({ name: "reach", version: "0.1.0", catalogs: ["reach.ops.xdef.ts"], entry: "main.ts", effects: ["read"] });
 )");
         put(plugin / "reach.ops.xdef.ts", R"(import { defineOps } from "mlibs/define";
 export default defineOps({ product: "reach", module: "reach", namespace: "reach", doc: "One reading.", operations: [{ name: "reach.one", effect: "read", summary: "One", params: [], result: "json" }] });
 )");
-        put(plugin / "main.ts", R"(import { operation } from "workbench/plugin";
+        put(plugin / "main.ts", R"(import { operation } from "omui/app";
 operation("reach.one", () => 1);
 )");
+        put(directory / ".mstudio" / "plugins" / "installed.json", R"({"$format":"installed@1","apps":[{"name":"reach","version":"0.1.0","enabled":true}]})");
         const auto user = temp_dir() / "project-user" / "agreed-plugins.json";
         std::filesystem::remove(mcpplibs::os::fs::extended(user));
         std::vector<std::string> told;
         const auto open = [&] {
             told.clear();
-            auto opened = mstudio::Project::open({.directory = directory, .domains = {mstudio::animation()}, .installed = {"reach"}, .agreements = user,
+            auto opened = mstudio::Project::open({.directory = directory, .domains = {mstudio::animation()}, .agreements = user,
                                                   .told = [&](std::string_view what) { told.emplace_back(what); }});
             expect(fatal(opened.has_value())) << (opened ? "" : opened.error());
             return std::move(*opened);
@@ -519,7 +520,7 @@ operation("reach.one", () => 1);
         const auto directory = made();
         const auto plugin = directory / "plugins" / "tally";
         std::filesystem::create_directories(mcpplibs::os::fs::extended(plugin));
-        expect(fatal(mcpplibs::os::fs::write_atomic(plugin / "tally.plugin.xdef.json", R"({"$format":"plugin@1","plugin":{"name":"tally","version":"0.1.0","role":"view","tier":"script","contributes":{"cards":[{"id":"tally","view":"tally.view.xdef.ts"}],"messages":{"en":{"count":"So many"}}}}})").has_value()));
+        expect(fatal(mcpplibs::os::fs::write_atomic(plugin / "tally.app.xdef.json", R"({"$format":"app@1","app":{"name":"tally","version":"0.1.0","messages":{"en":{"count":"So many"}},"places":{"cards":[{"id":"tally","view":"tally.view.xdef.ts"}]}}})").has_value()));
         std::vector<std::string> told;
         const auto opened = mstudio::Project::open({.directory = directory, .domains = {mstudio::animation()}, .told = [&](std::string_view what) { told.emplace_back(what); }});
         expect(fatal(opened.has_value())) << (opened ? "" : opened.error());
@@ -534,11 +535,11 @@ operation("reach.one", () => 1);
         expect(!nowhere && nowhere.error().contains("is no directory"));
         const auto directory = made();
         std::filesystem::create_directories(mcpplibs::os::fs::extended(directory / "plugins" / "broken"));
-        expect(mcpplibs::os::fs::write_atomic(directory / "plugins" / "broken" / "broken.plugin.xdef.json", R"({"$format":"plugin@1","plugin":{"name":"broken"}})").has_value());
+        expect(mcpplibs::os::fs::write_atomic(directory / "plugins" / "broken" / "broken.app.xdef.json", R"({"$format":"app@1","app":{"name":"broken"}})").has_value());
         std::vector<std::string> told;
         const auto opened = mstudio::Project::open({.directory = directory, .domains = {mstudio::animation()}, .plugins = {directory / "plugins"}, .told = [&](std::string_view what) { told.emplace_back(what); }});
         expect(opened.has_value()) << (opened ? "" : opened.error());
-        expect(!told.empty() && told.front().contains("broken.plugin.xdef.json")) << (told.empty() ? "nothing" : told.front());
+        expect(!told.empty() && told.front().contains("broken.app.xdef.json")) << (told.empty() ? "nothing" : told.front());
         expect(mcpplibs::os::fs::write_atomic(directory / "studio.workbench.xdef.json", "{").has_value());
         expect(!mstudio::Project::open({.directory = directory, .domains = {mstudio::animation()}}).has_value()) << "a layout that does not read";
     };

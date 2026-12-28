@@ -48,13 +48,15 @@ std::map<std::string, std::string, std::less<>>& named_editors() {
 }  // namespace
 
 void take_words(const PluginHost& plugins) {
-    speak(plugins);
+    omui::app::speak(plugins);
     for (const PluginEntry* entry : plugins.plugins()) {
         const Manifest& manifest = entry->manifest;
         const auto english = manifest.messages.find("en");
         if (english == manifest.messages.end() || entry->state == PluginState::refused) continue;
-        for (const EditorContribution& editor : manifest.editors)
+        // An editor by its own word, `editor.<id>`; a card's without one by the application's `title`.
+        for (const EditorPlace& editor : editors_of(manifest))
             if (english->second.contains("editor." + editor.id)) named_editors().insert_or_assign(editor.id, std::format("{}.editor.{}", manifest.name, editor.id));
+            else if (editor.opens.empty() && english->second.contains("title")) named_editors().insert_or_assign(editor.id, manifest.name + ".title");
     }
 }
 
