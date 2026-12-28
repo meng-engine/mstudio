@@ -1,4 +1,4 @@
-import { operation } from "mstudio/plugin";
+import { operation } from "workbench/plugin";
 import { contrast, nearest, parse } from "./colour.ts";
 
 type Pair = { ink: string; paper: string };

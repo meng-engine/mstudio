@@ -4,7 +4,7 @@
 // kind's insert (from `tree` with its kinds), and paints a node or aims the camera by the properties' own writes. Each
 // answer's `undo` is the requests that take the change back. It keeps where each world was seen whole from, so that the view
 // stays as things in it move.
-import { operation, request } from "mstudio/plugin";
+import { operation, request } from "workbench/plugin";
 
 type Asked = Record<string, unknown>;
 type Property = { name: string; type: string; value: unknown; write?: Asked | string };

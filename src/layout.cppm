@@ -19,7 +19,7 @@ export module mstudio:layout;
 
 import std;
 import mlibs.json;
-import :plugin;
+import workbench;
 
 export namespace mstudio {
 
@@ -76,6 +76,13 @@ struct Layout {
 [[nodiscard]] std::expected<Layout, std::vector<mlibs::json::Problem>> load_layout(const std::filesystem::path& file);
 // A designer's own layout, as an editor's contribution gives it (plugin.cppm): the root of a window.
 [[nodiscard]] std::expected<LayoutNode, std::vector<mlibs::json::Problem>> designer_layout(std::string_view node);
+// A plugin's manifest (workbench::load_manifest), each designer's layout in it read too: one that does not read is a
+// problem at its place.
+[[nodiscard]] std::expected<workbench::Manifest, std::vector<mlibs::json::Problem>> plugin_manifest(const std::filesystem::path& file);
+// The options of a host of Meng Studio's plugins: its name, its manifests; the rest is the caller's.
+[[nodiscard]] workbench::HostOptions host_options();
+// The interfaces it gives a plugin: every workbench's, and the places of a program where things are made.
+[[nodiscard]] std::vector<std::string> given_interfaces();
 // Every area of a node, to change.
 void each_area(LayoutNode& node, const std::function<void(Area&)>& tell);
 // The layout as its snapshot: what `workbench.layout.get` answers and a file keeps. The same layout, the same bytes.

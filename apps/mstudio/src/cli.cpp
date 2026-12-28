@@ -17,6 +17,8 @@ import :work;
 
 namespace mstudio::cli {
 
+using namespace workbench;
+
 namespace {
 
 using omui::Value;

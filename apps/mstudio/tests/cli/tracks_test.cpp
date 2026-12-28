@@ -55,7 +55,7 @@ Said say(agent::Session& session, std::string_view line) {
 struct Window {
     std::filesystem::path project;
     hanim::timeline::tool::Timelines timelines;
-    mstudio::PluginHost plugins;
+    workbench::PluginHost plugins{mstudio::host_options()};
     std::unique_ptr<mstudio::Workbench> workbench;
     std::unique_ptr<editors::Studio> studio;
     mstudio::Governance rule{.access = std::make_shared<agent::control::Access>(agent::control::policy_of(agent::control::Level::edit, {})),

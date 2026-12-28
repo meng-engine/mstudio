@@ -1,4 +1,4 @@
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 // A view for whoever arranges (the role `author`): the selected nodes of any domain that says where it draws them,
 // lined up and spread out. Each gesture is the domain's own writes, taken back as one.
@@ -8,6 +8,7 @@ export default definePlugin({
   version: "0.1.0",
   role: "view",
   tier: "script",
+  base: "studio@1",
   design: "meng.agent.design@1",
   catalogs: ["align.ops.xdef.ts"],
   entry: "main.ts",

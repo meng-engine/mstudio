@@ -11,6 +11,8 @@ import mlibs.quote;
 import omui.ui.base;
 
 namespace mstudio::editors {
+
+using namespace workbench;
 namespace {
 
 using mlibs::quote::json;

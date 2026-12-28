@@ -17,6 +17,8 @@ import openas;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 using omui::Element;

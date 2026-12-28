@@ -69,7 +69,7 @@ static UTest cases{"mstudio.plugins", [] {
         expect(listed.out.contains(R"("requires":["contrast@)")) << listed.out;
         // What palette requires is installed first: the catalogue says it.
         const std::string into = os::fs::utf8(project);
-        mstudio::user_agreements_at(root / "user" / "agreed-plugins.json");  // never this machine's user's
+        workbench::user_agreements_at(root / "user" / "agreed-plugins.json");  // never this machine's user's
         const Ran first = invoke({"mstudio", "install", "contrast", "--from", shelf, "--dir", into});
         expect(fatal(eq(first.code, 0))) << first.out << first.err;
         const Ran second = invoke({"mstudio", "install", "palette", "--from", shelf, "--dir", into});
@@ -83,7 +83,7 @@ static UTest cases{"mstudio.plugins", [] {
 
         // Opened: a colour named; opened again, it is there. (Installed by the person, so theirs to run.)
         const auto open = [&] {
-            auto opened = mstudio::Project::open({.directory = project, .domains = {mstudio::animation()}, .installed = {"contrast", "palette"}, .agreements = mstudio::user_agreements()});
+            auto opened = mstudio::Project::open({.directory = project, .domains = {mstudio::animation()}, .installed = {"contrast", "palette"}, .agreements = workbench::user_agreements("mstudio")});
             expect(fatal(opened.has_value())) << (opened ? "" : opened.error());
             expect(fatal((*opened)->plugins().activate("palette").has_value())) << (*opened)->plugins().find("palette")->why;
             return std::move(*opened);

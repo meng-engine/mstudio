@@ -5,7 +5,7 @@
 // a constraint's mix and elbow; a clip added, a bone keyed and unkeyed; what cannot be done refused. And over a
 // character in a document's world (`walker`: hanim's mannequin walking up to a ball): its clips, what it looks at and
 // reaches for, a joint turned and one put elsewhere.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

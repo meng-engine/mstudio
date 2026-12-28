@@ -11,6 +11,8 @@ import mlibs.quote;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 omui::Element node_view(Studio& studio, const LayoutNode& node, bool main);
@@ -275,7 +277,7 @@ void attach(Studio& studio, omui::Runtime& runtime, const std::filesystem::path&
     if (!books.approvals) books.approvals = std::make_shared<meng::agent::Approvals>();
     if (!books.annotations) books.annotations = std::make_shared<meng::agent::Annotations>();
     // The pictures of a review lie in the local state of the project (`.mstudio/`): never committed or exported.
-    books.annotations->set_pictures(project / ".mstudio" / "reviews");
+    books.annotations->set_pictures(records_of(project) / "reviews");
     // An operation an agent asks that no subject serves yet: the plugins that activate on it (their manifests'
     // `activation.operations`) activated, their subjects served from then on and the request answered by them.
     books.wake = [&studio](std::string_view operation) {

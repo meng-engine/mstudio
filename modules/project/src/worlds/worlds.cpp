@@ -9,6 +9,8 @@ import meng.matter.lab;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 // The subject `world`: a project's world documents designed (outline, properties, the 3D designer, the timeline with its

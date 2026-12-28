@@ -23,6 +23,8 @@ import mstudio.editors;
 
 namespace mstudio::cli {
 
+using namespace workbench;
+
 namespace {
 
 namespace os = mcpplibs::os;
@@ -59,7 +61,7 @@ int pack(const meng::agent::Arguments& arguments, std::ostream& out, std::ostrea
         std::filesystem::path manifest_file;
         for (const auto& file : std::filesystem::directory_iterator(os::fs::extended(directory)))
             if (const std::string name = os::fs::utf8(file.path().filename()); name.ends_with(".plugin.xdef.ts") || name.ends_with(".plugin.xdef.json")) manifest_file = directory / file.path().filename();
-        auto manifest = load_manifest(manifest_file);
+        auto manifest = plugin_manifest(manifest_file);
         if (!manifest) {
             err << std::format("mstudio pack: {}\n", manifest.error().front().text());
             return 1;
@@ -209,7 +211,7 @@ int install(const meng::agent::Arguments& arguments, const openas::Actor& actor,
     bool named_so = false;
     for (const auto& file : std::filesystem::directory_iterator(os::fs::extended(staged), ignored))
         if (const std::string name = os::fs::utf8(file.path().filename()); name.ends_with(".plugin.xdef.ts") || name.ends_with(".plugin.xdef.json"))
-            if (const auto manifest = load_manifest(staged / file.path().filename()); manifest && manifest->name == bundle->name && version_text(manifest->version) == bundle->version) named_so = true;
+            if (const auto manifest = plugin_manifest(staged / file.path().filename()); manifest && manifest->name == bundle->name && version_text(manifest->version) == bundle->version) named_so = true;
     if (!named_so) {
         err << std::format("mstudio install: the manifest in `{}` {} does not say that name and version: not installed\n", bundle->name, bundle->version);
         std::filesystem::remove_all(os::fs::extended(staged), ignored);
@@ -219,7 +221,7 @@ int install(const meng::agent::Arguments& arguments, const openas::Actor& actor,
     bool service = false;
     for (const auto& file : std::filesystem::directory_iterator(os::fs::extended(staged), ignored))
         if (const std::string name = os::fs::utf8(file.path().filename()); name.ends_with(".plugin.xdef.ts") || name.ends_with(".plugin.xdef.json"))
-            if (const auto manifest = load_manifest(staged / file.path().filename()); manifest && manifest->tier == Tier::service) {
+            if (const auto manifest = plugin_manifest(staged / file.path().filename()); manifest && manifest->tier == Tier::service) {
                 service = true;
                 if (!meng::agent::documents::below(manifest->entry)) {
                     err << std::format("mstudio install: `{}` names a program outside of its own directory (`{}`): not installed\n", bundle->name, manifest->entry);
@@ -273,8 +275,8 @@ int install(const meng::agent::Arguments& arguments, const openas::Actor& actor,
     // installed waits for the person, who enables it in the workbench.
     bool agreed = false;
     if (actor.kind == openas::Kind::person) {
-        HostOptions options;
-        options.agreements = user_agreements();
+        HostOptions options = host_options();
+        options.agreements = user_agreements("mstudio");
         PluginHost host(std::move(options));
         if (host.discover_plugin(place))
             if (const auto kept_agreement = host.agree(bundle->name); !kept_agreement) err << std::format("mstudio install: {}\n", kept_agreement.error());

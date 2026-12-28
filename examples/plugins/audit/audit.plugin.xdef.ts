@@ -1,4 +1,4 @@
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 // A view for whoever reviews (the role `reviewer`): what is likely wrong in an animation document, each finding with its
 // node, pressed to select it. It reads and changes nothing but the selection.
@@ -8,6 +8,7 @@ export default definePlugin({
   version: "0.1.0",
   role: "view",
   tier: "script",
+  base: "studio@1",
   design: "meng.agent.design@1",
   catalogs: ["audit.ops.xdef.ts"],
   entry: "main.ts",

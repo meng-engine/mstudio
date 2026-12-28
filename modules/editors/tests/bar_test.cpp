@@ -38,7 +38,7 @@ const std::filesystem::path& pictures() {
 }
 
 struct Desk {
-    mstudio::PluginHost plugins;
+    workbench::PluginHost plugins{mstudio::host_options()};
     agent::cts::Poster poster;
     std::string jobs = "[]";  // what the program tells is under way
     mstudio::Workbench workbench{editors::first_layout({.document = {}, .subject = {}, .title = "One Dot"}), plugins};
@@ -112,7 +112,7 @@ struct Desk {
 // A plugin with a bar, in a directory of its own; the setting that puts it over the window.
 std::filesystem::path ribbon(std::string_view where) {
     const auto directory = mlibs::testing::scratch_dir(std::format("mstudio-bar-{}", where)) / "ribbon";
-    const auto written = mstudio::write_plugin(directory, {.name = "ribbon", .role = mstudio::Role::view, .face = mstudio::Face::bar});
+    const auto written = workbench::write_plugin(directory, {.name = "ribbon", .role = workbench::Role::view, .face = workbench::Face::bar});
     expect(fatal(written.has_value())) << (written ? "" : written.error());
     return directory;
 }

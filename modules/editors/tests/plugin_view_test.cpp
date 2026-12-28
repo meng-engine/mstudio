@@ -51,7 +51,7 @@ mstudio::Layout one_area(std::string editor) {
 }
 
 struct Window {
-    mstudio::PluginHost host;
+    workbench::PluginHost host{mstudio::host_options()};
     std::unique_ptr<mstudio::Workbench> workbench;
     std::unique_ptr<mstudio::PluginDesign> design;
     std::unique_ptr<editors::Studio> studio;
@@ -89,7 +89,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
         const auto root = temp_dir() / "plugin-view";
         std::error_code error;
         std::filesystem::remove_all(root, error);
-        const auto written = mstudio::write_plugin(root / "notes", {.name = "notes", .role = mstudio::Role::view, .tier = mstudio::Tier::script, .author = {}});
+        const auto written = workbench::write_plugin(root / "notes", {.name = "notes", .role = workbench::Role::view, .tier = workbench::Tier::script, .author = {}});
         expect(fatal(written.has_value())) << (written ? "" : written.error());
         Window window(root / "notes");
         expect(window.text("notes.title") == "notes notes") << window.text("notes.title") << " — " << window.text("area.notes.missing");
@@ -122,7 +122,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
         const auto root = temp_dir() / "plugin-commits";
         std::error_code error;
         std::filesystem::remove_all(root, error);
-        expect(fatal(mstudio::write_plugin(root / "notes", {.name = "notes", .role = mstudio::Role::view, .tier = mstudio::Tier::script, .author = {}}).has_value()));
+        expect(fatal(workbench::write_plugin(root / "notes", {.name = "notes", .role = workbench::Role::view, .tier = workbench::Tier::script, .author = {}}).has_value()));
         Window window(root / "notes");
         window.headless.runtime().resize({1280, 800}, 1);  // the panel is a quarter of it: about 300 wide
         window.headless.settle();
@@ -211,7 +211,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
         const auto root = temp_dir() / "plugin-view-keys";
         std::error_code error;
         std::filesystem::remove_all(root, error);
-        expect(fatal(mstudio::write_plugin(root / "lister", {.name = "lister", .role = mstudio::Role::view, .tier = mstudio::Tier::script, .author = {}}).has_value()));
+        expect(fatal(workbench::write_plugin(root / "lister", {.name = "lister", .role = workbench::Role::view, .tier = workbench::Tier::script, .author = {}}).has_value()));
         // The template's view, with a list of the notes: a model `list` filled from `lister.list`, a text a row.
         const auto edit = [&](const std::filesystem::path& file, std::string_view find, std::string_view put) {
             std::string text = mcpplibs::os::fs::read(root / "lister" / file).value_or("");
@@ -240,7 +240,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
         const auto root = temp_dir() / "plugin-view-button";
         std::error_code error;
         std::filesystem::remove_all(root, error);
-        expect(fatal(mstudio::write_plugin(root / "keeper", {.name = "keeper", .role = mstudio::Role::view, .tier = mstudio::Tier::script, .author = {}}).has_value()));
+        expect(fatal(workbench::write_plugin(root / "keeper", {.name = "keeper", .role = workbench::Role::view, .tier = workbench::Tier::script, .author = {}}).has_value()));
         Window window(root / "keeper");
         expect(fatal(window.press("keeper.add")));
         const auto listed = window.studio->ask(R"({"op":"keeper.list"})");
@@ -253,7 +253,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
         const auto root = temp_dir() / "plugin-view-missing";
         std::error_code error;
         std::filesystem::remove_all(root, error);
-        expect(fatal(mstudio::write_plugin(root / "absent", {.name = "absent", .role = mstudio::Role::view, .tier = mstudio::Tier::script, .author = {}}).has_value()));
+        expect(fatal(workbench::write_plugin(root / "absent", {.name = "absent", .role = workbench::Role::view, .tier = workbench::Tier::script, .author = {}}).has_value()));
         Window window(root / "absent");
         expect(window.studio->ask(R"({"op":"workbench.area.open","editor":"absent","id":"again"})").done);
         window.headless.settle();

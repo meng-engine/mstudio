@@ -1,4 +1,4 @@
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

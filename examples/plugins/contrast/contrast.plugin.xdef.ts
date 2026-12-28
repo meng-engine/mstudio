@@ -1,4 +1,4 @@
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 // A service in a script: no face, no state; what a person or another plugin asks of two colours.
 export default definePlugin({

@@ -17,6 +17,8 @@ import mlibs.quote;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 // A row's id: a word of the node's address and the property's name (`promo/picture/fight` `keys.opacity` → `promo_picture_fight_keys_opacity`).

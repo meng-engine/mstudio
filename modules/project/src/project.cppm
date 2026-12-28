@@ -23,29 +23,29 @@ export namespace mstudio {
 // A domain built into a program: its manifest, and what serves it over a project's directory. `draws`: how the preview
 // draws a subject of its on the window's own device, asked of what is served now (none: by the subject's picture).
 struct Domain {
-    Manifest manifest;
-    std::function<std::unique_ptr<Plugin>(const std::filesystem::path& project)> make;
+    workbench::Manifest manifest;
+    std::function<std::unique_ptr<workbench::Plugin>(const std::filesystem::path& project)> make;
     struct Drawer {
         std::string subject;
-        std::function<editors::Drawer(Plugin& served)> of;
-        std::function<void(Plugin& served)> device_leaves;  // what it made on the window's device is destroyed now (none: nothing)
+        std::function<editors::Drawer(workbench::Plugin& served)> of;
+        std::function<void(workbench::Plugin& served)> device_leaves;  // what it made on the window's device is destroyed now (none: nothing)
     };
     std::optional<Drawer> draws;
     // Its subjects whose pictures are of the project's files alone: a window has them drawn on a thread of their own, by the
     // domain made again there (`Opening::pictures`).
     std::vector<std::string> pictured;
     // Where it writes behind its answers: what is not written yet, and writing it now (none: what it answered is written).
-    std::function<Unsaved(Plugin& served)> unsaved;
-    std::function<void(Plugin& served)> save;
+    std::function<Unsaved(workbench::Plugin& served)> unsaved;
+    std::function<void(workbench::Plugin& served)> save;
     // What it has under way in other processes, the newest last, as `workbench.status` tells it: a JSON object each
     // ({"name", "state", "seconds", "why"?}; none: it starts none).
-    std::function<std::vector<std::string>(Plugin& served)> jobs;
+    std::function<std::vector<std::string>(workbench::Plugin& served)> jobs;
     // Told the clock of the window that shows it, and that there is none (empty) once none does: what changed a moment ago
     // did so on that clock, in a film as at work (none: it tells no time).
-    std::function<void(Plugin& served, std::function<double()> now)> clock;
+    std::function<void(workbench::Plugin& served, std::function<double()> now)> clock;
 };
 // The manifest a built-in domain has: its name and version, designed (meng.agent.design@1), reading and reversible.
-[[nodiscard]] Manifest domain_manifest(std::string name);
+[[nodiscard]] workbench::Manifest domain_manifest(std::string name);
 // hanim's documents, timelines, state machines and rigs: what the workbench's editors open. `draws_on`: what the pictures
 // of its documents are drawn on where no window has a device for them (hanim::studio::Documents::draw_on; none: the CPU).
 // `cuts`: what draws a project's timelines, whose clips are not hanim's to draw (`work::pictures`, a cut of recorded work;
@@ -80,7 +80,7 @@ struct Opening {
     std::vector<Domain> domains;                     // each enabled, in order: the editors open the first's documents first
     std::vector<std::filesystem::path> plugins;      // directories of script plugins, each enabled (given by who opens it: their agreement)
     std::vector<std::string> installed;              // the plugins the project lists from .mstudio/plugins: enabled where this user agreed to them
-    // What this user agreed to run (D-455): `mstudio::user_agreements()` for a program of theirs; empty: nothing kept,
+    // What this user agreed to run (D-455): `workbench::user_agreements("mstudio")` for a program of theirs; empty: nothing kept,
     // so what a project lists is found and waits for a person.
     std::filesystem::path agreements;
     std::filesystem::path carried;                   // a directory of plugins that come with the program (`designers`), enabled; one of the same name found before is the person's, and kept
@@ -95,7 +95,7 @@ struct Opening {
     std::optional<openas::Actor> person;
     std::optional<Keeping> store;                    // what keeps the directory where the file system does not (a page's store); none: the disk
     std::function<void(std::string_view)> told;      // what is wrong and does not stop it: a plugin that does not load
-    // The work of a session in a window recorded as it goes (.mstudio/work/<when>.requests.jsonl; D-438): the
+    // The work of a session in a window recorded as it goes (`work/<when>.requests.jsonl` of the project's records, mstudio:records; D-438): the
     // requests that changed something, the files' hashes beside them. A person's own pointer is in it only once
     // they turn that on (D-148).
     bool record = true;
@@ -120,7 +120,7 @@ public:
 
     [[nodiscard]] const std::filesystem::path& directory() const noexcept;
     [[nodiscard]] const std::string& name() const noexcept;
-    [[nodiscard]] PluginHost& plugins() noexcept;
+    [[nodiscard]] workbench::PluginHost& plugins() noexcept;
     [[nodiscard]] Workbench& workbench() noexcept;
     [[nodiscard]] editors::Studio& studio() noexcept;
 

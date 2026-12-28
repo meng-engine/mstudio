@@ -4,7 +4,7 @@
 // `behavior`), with its variables and what it does without leaving a state. Every edit is the subject's own request.
 // `mstudio plugin check` runs it through Meng Studio's suite (mstudio.plugin.cts), the project's documents beside it over
 // `fixtures/` (the example button, a card carried on a canvas).
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 export default definePlugin({
   name: "machine.designer",
@@ -12,7 +12,7 @@ export default definePlugin({
   version: "0.1.0",
   role: "view",
   tier: "script",
-  base: "workbench@1",
+  base: "studio@1",
   catalogs: ["machine.designer.ops.xdef.ts"],
   entry: "main.ts",
   contributes: {

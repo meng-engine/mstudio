@@ -12,6 +12,8 @@ import mcpplibs.os;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 using meng::agent::json_text;

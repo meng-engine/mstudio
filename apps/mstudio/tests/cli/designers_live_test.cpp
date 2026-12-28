@@ -79,8 +79,8 @@ static UTest cases{"mstudio.designers", [] {
         headless.mount("main", editors::window(project.studio()));
         headless.settle();
 
-        std::vector<std::pair<std::string, mstudio::EditorContribution>> held;
-        for (const mstudio::PluginEntry* entry : project.plugins().plugins())
+        std::vector<std::pair<std::string, workbench::EditorContribution>> held;
+        for (const workbench::PluginEntry* entry : project.plugins().plugins())
             if (!entry->builtin)
                 for (const auto& editor : entry->manifest.editors) held.emplace_back(entry->manifest.name, editor);
         expect(held.size() >= 7u) << held.size() << " designers\n" << told;

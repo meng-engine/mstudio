@@ -227,8 +227,8 @@ UTest cases{"mstudio.project", [] {
         };
         const auto directory = begun("project-recorded");
         // Settings of how participants are shown, as whoever draws them would declare.
-        mstudio::Domain shown{.manifest = mstudio::domain_manifest("participants"), .make = [](const std::filesystem::path&) { return std::make_unique<mstudio::Plugin>(); }};
-        shown.manifest.role = mstudio::Role::service;
+        mstudio::Domain shown{.manifest = mstudio::domain_manifest("participants"), .make = [](const std::filesystem::path&) { return std::make_unique<workbench::Plugin>(); }};
+        shown.manifest.role = workbench::Role::service;
         shown.manifest.design.clear();
         shown.manifest.settings = {{"shown", "text", "\"full\""}};
         auto opened = mstudio::Project::open({.directory = directory, .domains = {mstudio::animation(), shown}});
@@ -450,15 +450,15 @@ UTest cases{"mstudio.project", [] {
         {
             const auto project = open();
             for (const std::string& name : names) {
-                const mstudio::PluginEntry* entry = project->plugins().find(name);
+                const workbench::PluginEntry* entry = project->plugins().find(name);
                 expect(fatal(entry != nullptr)) << name;
-                expect(entry->state == mstudio::PluginState::enabled || entry->state == mstudio::PluginState::active) << name << ": " << entry->why;
+                expect(entry->state == workbench::PluginState::enabled || entry->state == workbench::PluginState::active) << name << ": " << entry->why;
             }
             expect(told.empty()) << (told.empty() ? "" : told.front());
             const auto editors = project->studio().ask(R"({"op":"workbench.editors"})").data;
             expect(editors.contains("animation-timeline") && editors.contains("skeleton-designer")) << editors;
             expect(project->studio().ask(R"({"op":"workbench.area.open","editor":"vector-tools","side":"right"})").done);
-            expect(project->plugins().find("vector.tools")->state == mstudio::PluginState::active) << "active once an area shows it";
+            expect(project->plugins().find("vector.tools")->state == workbench::PluginState::active) << "active once an area shows it";
         }
         // The person's own of the same name, found first.
         const auto own = directory / "plugins" / "vector";
@@ -483,13 +483,13 @@ UTest cases{"mstudio.project", [] {
         const auto plugin = directory / ".mstudio" / "plugins" / "reach";
         std::filesystem::create_directories(mcpplibs::os::fs::extended(plugin));
         const auto put = [](const std::filesystem::path& file, std::string_view text) { expect(fatal(mcpplibs::os::fs::write_atomic(file, text).has_value())); };
-        put(plugin / "reach.plugin.xdef.ts", R"(import { definePlugin } from "mstudio/define";
+        put(plugin / "reach.plugin.xdef.ts", R"(import { definePlugin } from "workbench/define";
 export default definePlugin({ name: "reach", version: "0.1.0", role: "service", tier: "script", catalogs: ["reach.ops.xdef.ts"], entry: "main.ts", effects: ["read"] });
 )");
         put(plugin / "reach.ops.xdef.ts", R"(import { defineOps } from "mlibs/define";
 export default defineOps({ product: "reach", module: "reach", namespace: "reach", doc: "One reading.", operations: [{ name: "reach.one", effect: "read", summary: "One", params: [], result: "json" }] });
 )");
-        put(plugin / "main.ts", R"(import { operation } from "mstudio/plugin";
+        put(plugin / "main.ts", R"(import { operation } from "workbench/plugin";
 operation("reach.one", () => 1);
 )");
         const auto user = temp_dir() / "project-user" / "agreed-plugins.json";
@@ -504,7 +504,7 @@ operation("reach.one", () => 1);
         };
         {
             const auto project = open();
-            expect(project->plugins().find("reach")->state == mstudio::PluginState::found) << "the project's own record is no agreement";
+            expect(project->plugins().find("reach")->state == workbench::PluginState::found) << "the project's own record is no agreement";
             expect(eq(std::ranges::count_if(told, [](const std::string& one) { return one.contains("`reach`") && one.contains("not agreed"); }), 1)) << told.size();
             expect(project->studio().told.peek().text.contains("reach")) << "the window says so";
             // The person enables it in the window: that is the agreement.
@@ -512,7 +512,7 @@ operation("reach.one", () => 1);
             expect(enabled.done) << enabled.text;
         }
         const auto again = open();
-        expect(again->plugins().find("reach")->state != mstudio::PluginState::found && told.empty()) << (told.empty() ? std::string() : told.front());
+        expect(again->plugins().find("reach")->state != workbench::PluginState::found && told.empty()) << (told.empty() ? std::string() : told.front());
     };
 
     "the plugins a project is made of are found as it opens, their words with them, and run once a person enables them"_test = [] {
@@ -523,9 +523,9 @@ operation("reach.one", () => 1);
         std::vector<std::string> told;
         const auto opened = mstudio::Project::open({.directory = directory, .domains = {mstudio::animation()}, .told = [&](std::string_view what) { told.emplace_back(what); }});
         expect(fatal(opened.has_value())) << (opened ? "" : opened.error());
-        const mstudio::PluginEntry* const found = (*opened)->plugins().find("tally");
+        const workbench::PluginEntry* const found = (*opened)->plugins().find("tally");
         expect(fatal(found != nullptr)) << (told.empty() ? std::string("nothing told") : told.front());
-        expect(found->state == mstudio::PluginState::found);
+        expect(found->state == workbench::PluginState::found);
         expect(eq(omui::translate("tally.count", {}), std::string("So many")));
     };
 

@@ -109,16 +109,16 @@ struct Project {
 
 // The project's documents as the designer requires them (`hanim.documents`: here the machines alone; `omui.behaviors`),
 // lent by the window.
-struct Lent final : mstudio::Plugin {
+struct Lent final : workbench::Plugin {
     agent::Subject* subject = nullptr;
     std::vector<agent::Subject*> subjects() override { return {subject}; }
 };
-mstudio::Manifest documents_manifest(std::string_view name) {
-    mstudio::Manifest manifest;
+workbench::Manifest documents_manifest(std::string_view name) {
+    workbench::Manifest manifest;
     manifest.name = std::string(name);
     manifest.version = {0, 1, 0};
-    manifest.role = mstudio::Role::domain;
-    manifest.tier = mstudio::Tier::builtin;
+    manifest.role = workbench::Role::domain;
+    manifest.tier = workbench::Tier::builtin;
     manifest.design = std::string(agent::design_protocol);
     manifest.effects = {"read", "reversible"};
     return manifest;
@@ -128,8 +128,8 @@ mstudio::Manifest documents_manifest(std::string_view name) {
 // them (`button` at a moment of its trial).
 struct Window {
     std::vector<agent::Subject*> held;
-    mstudio::PluginHost host{{.workbench_major = mstudio::workbench_major,
-                              .request = [this](const mstudio::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
+    workbench::PluginHost host{{.gives = mstudio::given_interfaces(),
+                              .request = [this](const workbench::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
                               .limits = {},
                               .told = {},
                               .author_cap = {}}};
@@ -145,7 +145,7 @@ struct Window {
 
     Window(const Project& project, double moment, std::string_view of = "button") : machines(project.root), behaviors(project.root) {
         for (const auto& [name, subject] : {std::pair<std::string_view, agent::Subject*>{"hanim.documents", &machines}, {"omui.behaviors", &behaviors}}) {
-            host.add_builtin(documents_manifest(name), [subject](const mstudio::Manifest&) {
+            host.add_builtin(documents_manifest(name), [subject](const workbench::Manifest&) {
                 auto made = std::make_unique<Lent>();
                 made->subject = subject;
                 return made;
@@ -153,7 +153,7 @@ struct Window {
             expect(fatal(host.enable(name).has_value()));
         }
         const auto name = host.discover_plugin(project.plugin);
-        expect(fatal(name.has_value())) << (name ? "" : mstudio::to_text(name.error()));
+        expect(fatal(name.has_value())) << (name ? "" : workbench::to_text(name.error()));
         mstudio::Layout layout;
         mstudio::LayoutNode area;
         area.kind = mstudio::LayoutNode::Kind::area;
@@ -163,7 +163,7 @@ struct Window {
         workbench = std::make_unique<mstudio::Workbench>(std::move(layout), host);
         editors::add_editors(*workbench);
         (void)host.enable(*name);
-        expect(fatal(host.find(*name)->state == mstudio::PluginState::active)) << "an area that opens a machine activates it once it is enabled";
+        expect(fatal(host.find(*name)->state == workbench::PluginState::active)) << "an area that opens a machine activates it once it is enabled";
         held = {workbench.get()};
         std::ranges::copy(host.subjects(), std::back_inserter(held));  // the machines among them, through the lent plugin
         studio = std::make_unique<editors::Studio>(*workbench, std::vector<agent::Subject*>{&machines, &behaviors});
@@ -173,7 +173,7 @@ struct Window {
     }
     ~Window() { editors::detach(*studio, headless.runtime()); }
 
-    std::string answered(const mstudio::Manifest& plugin, std::string_view request) {
+    std::string answered(const workbench::Manifest& plugin, std::string_view request) {
         const auto author = plugin.author.empty() ? std::nullopt : openas::parse(plugin.author);
         agent::SubjectSession session(held, {.actor = author.value_or(openas::Actor{openas::Kind::program, plugin.name, {}})});
         const Reply reply = ask(session, request);

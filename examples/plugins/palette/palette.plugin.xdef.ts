@@ -1,4 +1,4 @@
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 // A domain in a script: a project's named colours as a design, so the outline and the properties edit them; its state is
 // kept with the project.

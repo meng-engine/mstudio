@@ -7,6 +7,8 @@ import omui.ui.canvas.design;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 struct BehaviorsDomain final : Plugin {

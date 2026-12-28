@@ -1,7 +1,7 @@
 // status.bar: a bar for Meng Studio's window, as `mstudio plugin new --face bar` wrote it — what it shows it is given, what its
 // items do are the window's verbs, so it has no code of its own. A press on "Use its bar" in Plugins (or on Mui) puts it
 // over the window; Mui herself, at its start, is the program's. `mstudio plugin check` runs it through the suite.
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 export default definePlugin({
   name: "status.bar",

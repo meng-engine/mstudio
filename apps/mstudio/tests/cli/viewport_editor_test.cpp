@@ -35,7 +35,7 @@ std::filesystem::path project(std::string_view name) {
 // The workbench's window over the documents, one area showing the world in three dimensions.
 struct Window {
     std::filesystem::path root;
-    mstudio::PluginHost host;
+    workbench::PluginHost host{mstudio::host_options()};
     hanim::studio::Documents documents;
     std::unique_ptr<mstudio::Workbench> workbench;
     std::unique_ptr<editors::Studio> studio;

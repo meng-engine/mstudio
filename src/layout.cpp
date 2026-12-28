@@ -7,9 +7,11 @@ import mlibs.json.reader;
 import mlibs.names;
 import mlibs.xdef;
 import mcpplibs.os;
-import :reading;
+import workbench;
 
 namespace mstudio {
+
+using namespace workbench;
 
 namespace {
 
@@ -241,6 +243,30 @@ std::expected<LayoutNode, std::vector<mlibs::json::Problem>> designer_layout(std
     auto read = read_layout(std::format(R"({{"$format":"workbench@1","workbench":{{"windows":[{{"id":"main","title":"","root":{}}}]}}}})", node), "layout");
     if (!read) return std::unexpected(std::move(read.error()));
     return std::move(read->windows.front().root);
+}
+
+std::expected<Manifest, std::vector<mlibs::json::Problem>> plugin_manifest(const std::filesystem::path& file) {
+    auto manifest = load_manifest(file);
+    if (!manifest) return manifest;
+    std::vector<mlibs::json::Problem> problems;
+    for (std::size_t at = 0; at < manifest->editors.size(); ++at)
+        if (const std::string& layout = manifest->editors[at].layout; !layout.empty())
+            if (const auto read = designer_layout(layout); !read)
+                for (const mlibs::json::Problem& problem : read.error())
+                    problems.push_back({.at = std::format("/plugin/contributes/editors/{}/layout", at),
+                                        .message = std::format("{}: its layout: {}", mcpplibs::os::fs::generic_utf8(file), problem.message), .hint = problem.hint});
+    if (!problems.empty()) return std::unexpected(std::move(problems));
+    return manifest;
+}
+
+std::vector<std::string> given_interfaces() { return {std::string(workbench_interface), "studio@1"}; }
+
+HostOptions host_options() {
+    HostOptions options;
+    options.product = "mstudio";
+    options.read = &plugin_manifest;
+    options.gives = given_interfaces();
+    return options;
 }
 
 void each_area(LayoutNode& node, const std::function<void(Area&)>& tell) {

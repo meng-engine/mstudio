@@ -3,7 +3,7 @@
 // Meng Studio's `vector` service (mstudio.vector, over mlibs.geom); every change is written through the domain's own
 // property of type `path` (meng.agent.design@1), so the domain records it and takes it back. `mstudio plugin check`
 // runs it through Meng Studio's suite, hanim's documents beside it over `fixtures/`.
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 export default definePlugin({
   name: "vector.tools",
@@ -11,7 +11,7 @@ export default definePlugin({
   version: "0.1.0",
   role: "view",
   tier: "script",
-  base: "workbench@1",
+  base: "studio@1",
   catalogs: ["vector.tools.ops.xdef.ts"],
   entry: "main.ts",
   contributes: {

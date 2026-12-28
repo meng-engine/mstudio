@@ -10,6 +10,8 @@ import mrender.vector;
 import mlibs.quote;
 
 namespace mstudio::editors {
+
+using namespace workbench;
 namespace {
 
 // How long ago, in words.

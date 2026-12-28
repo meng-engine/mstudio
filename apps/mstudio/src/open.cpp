@@ -30,6 +30,8 @@ import mrender.rhi.sdl;
 
 namespace mstudio::cli {
 
+using namespace workbench;
+
 namespace {
 
 // A replay of the project's design (`--replay`) as a built-in domain: the subject `replay`, edited by the generic
@@ -155,7 +157,7 @@ int open_workbench(const meng::agent::Arguments& arguments, const std::filesyste
         person = openas::Actor{openas::Kind::person, "owner", {}};
     }
     const auto pictured = std::make_shared<PictureDevice>();
-    Opening opening{.directory = dir, .domains = domains({}, served(program)), .plugins = {}, .installed = installed_plugins(dir), .agreements = user_agreements(), .carried = {}, .document = arguments.value("document").value_or(""), .panes = arguments.flag("panes"),
+    Opening opening{.directory = dir, .domains = domains({}, served(program)), .plugins = {}, .installed = installed_plugins(dir), .agreements = user_agreements("mstudio"), .carried = {}, .document = arguments.value("document").value_or(""), .panes = arguments.flag("panes"),
                     .follows = std::move(follows), .person = person, .told = [&err](std::string_view what) { err << std::format("mstudio open: {}\n", what); },
                     .record = !arguments.value("png"),  // (a picture of it is no work)
                     .pictures = [program, pictured] { return domains([pictured] { return pictured->here(); }, served(program)); }};
@@ -192,6 +194,11 @@ int open_workbench(const meng::agent::Arguments& arguments, const std::filesyste
         err << std::format("mstudio open: `{}` is no directory: name a project's (`--dir`)\n", mcpplibs::os::fs::utf8(dir));
         return 2;
     }
+    if (const auto given = arguments.value("records"))
+        if (const auto kept = keep_records(place, mcpplibs::os::fs::from_utf8(*given)); !kept) {
+            err << std::format("mstudio open: `--records`: {}\n", kept.error());
+            return 1;
+        }
     const std::string name = mcpplibs::os::fs::utf8(place.filename());
     omui::RunOptions options;
     if (const auto png = arguments.value("png")) {

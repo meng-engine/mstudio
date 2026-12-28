@@ -3,7 +3,7 @@
 // by the person (Meng Studio's `studio.sit`, through the person's own session), and what its design leads to: the
 // events of its consequences, as the timeline marks them. `mstudio plugin check` runs it through Meng Studio's suite,
 // meng's worlds beside it over `fixtures/`.
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 export default definePlugin({
   name: "world.panel",
@@ -11,7 +11,7 @@ export default definePlugin({
   version: "0.1.0",
   role: "view",
   tier: "script",
-  base: "workbench@1",
+  base: "studio@1",
   catalogs: ["world.panel.ops.xdef.ts"],
   entry: "main.ts",
   contributes: {

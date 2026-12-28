@@ -85,17 +85,17 @@ struct Project {
     }
 };
 
-struct Lent final : mstudio::Plugin {
+struct Lent final : workbench::Plugin {
     std::vector<agent::Subject*> lent;
     std::vector<agent::Subject*> subjects() override { return lent; }
 };
-mstudio::Manifest manifest_of(std::string name, mstudio::Role role) {
-    mstudio::Manifest manifest;
+workbench::Manifest manifest_of(std::string name, workbench::Role role) {
+    workbench::Manifest manifest;
     manifest.name = std::move(name);
     manifest.version = {0, 1, 0};
     manifest.role = role;
-    manifest.tier = mstudio::Tier::builtin;
-    if (role == mstudio::Role::domain) manifest.design = std::string(agent::design_protocol);
+    manifest.tier = workbench::Tier::builtin;
+    if (role == workbench::Role::domain) manifest.design = std::string(agent::design_protocol);
     manifest.effects = {"read", "reversible"};
     return manifest;
 }
@@ -104,8 +104,8 @@ mstudio::Manifest manifest_of(std::string name, mstudio::Role role) {
 struct Window {
     std::vector<agent::Subject*> held;
     std::shared_ptr<agent::Claims> claims = std::make_shared<agent::Claims>();
-    mstudio::PluginHost host{{.workbench_major = mstudio::workbench_major,
-                              .request = [this](const mstudio::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
+    workbench::PluginHost host{{.gives = mstudio::given_interfaces(),
+                              .request = [this](const workbench::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
                               .limits = {},
                               .told = {},
                               .author_cap = {}}};
@@ -120,20 +120,20 @@ struct Window {
     }()};
 
     explicit Window(const Project& project, std::string editor = "scene-designer") : world(project.root), documents(project.root / "hanim") {
-        host.add_builtin(manifest_of("meng.world", mstudio::Role::domain), [this](const mstudio::Manifest&) {
+        host.add_builtin(manifest_of("meng.world", workbench::Role::domain), [this](const workbench::Manifest&) {
             auto made = std::make_unique<Lent>();
             made->lent = {&world};
             return made;
         });
         expect(fatal(host.enable("meng.world").has_value()));
-        host.add_builtin(manifest_of("hanim.documents", mstudio::Role::domain), [this](const mstudio::Manifest&) {
+        host.add_builtin(manifest_of("hanim.documents", workbench::Role::domain), [this](const workbench::Manifest&) {
             auto made = std::make_unique<Lent>();
             made->lent = {&documents};
             return made;
         });
         expect(fatal(host.enable("hanim.documents").has_value()));
         const auto name = host.discover_plugin(editor == "scene-designer" ? project.plugin : project.panel);
-        expect(fatal(name.has_value())) << (name ? "" : mstudio::to_text(name.error()));
+        expect(fatal(name.has_value())) << (name ? "" : workbench::to_text(name.error()));
         mstudio::Layout layout;
         mstudio::LayoutNode area;
         area.kind = mstudio::LayoutNode::Kind::area;
@@ -143,7 +143,7 @@ struct Window {
         workbench = std::make_unique<mstudio::Workbench>(std::move(layout), host);
         editors::add_editors(*workbench);
         (void)host.enable(*name);
-        expect(fatal(host.find(*name)->state == mstudio::PluginState::active)) << "an area that opens a world activates it once it is enabled";
+        expect(fatal(host.find(*name)->state == workbench::PluginState::active)) << "an area that opens a world activates it once it is enabled";
         held = {workbench.get()};
         std::ranges::copy(host.subjects(), std::back_inserter(held));
         studio = std::make_unique<editors::Studio>(*workbench, std::vector<agent::Subject*>{&world});
@@ -153,7 +153,7 @@ struct Window {
     }
     ~Window() { editors::detach(*studio, headless.runtime()); }
 
-    std::string answered(const mstudio::Manifest& plugin, std::string_view request) {
+    std::string answered(const workbench::Manifest& plugin, std::string_view request) {
         const auto author = plugin.author.empty() ? std::nullopt : openas::parse(plugin.author);
         agent::SubjectSession session(held, {.actor = author.value_or(openas::Actor{openas::Kind::program, plugin.name, {}})});
         const Reply reply = ask(session, request);

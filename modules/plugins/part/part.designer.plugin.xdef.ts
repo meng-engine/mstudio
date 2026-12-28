@@ -2,7 +2,7 @@
 // and chosen by a click; the chosen face's name, radius or length and the dimension that holds it, changed there and seen
 // the next frame; the parameters; and the sketch drawn flat, its points dragged through the solver. Every change is the
 // subject `part`'s own request, solved before it is written and taken back by the session's undo.
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 export default definePlugin({
   name: "part.designer",
@@ -10,7 +10,7 @@ export default definePlugin({
   version: "0.1.0",
   role: "view",
   tier: "script",
-  base: "workbench@1",
+  base: "studio@1",
   catalogs: ["part.designer.ops.xdef.ts"],
   entry: "main.ts",
   contributes: {

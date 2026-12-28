@@ -4,7 +4,7 @@
 // formula object of its own, the program morphing one into the next by structure. Every change is the domain's own
 // request, so the domain records it and takes it back. `mstudio plugin check` runs it through Meng Studio's suite,
 // hanim's documents beside it over `fixtures/`.
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 export default definePlugin({
   name: "formula.designer",
@@ -12,7 +12,7 @@ export default definePlugin({
   version: "0.1.0",
   role: "view",
   tier: "script",
-  base: "workbench@1",
+  base: "studio@1",
   catalogs: ["formula.designer.ops.xdef.ts"],
   entry: "main.ts",
   contributes: {

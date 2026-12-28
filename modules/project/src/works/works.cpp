@@ -12,6 +12,7 @@ import mlibs.image;
 import hanim.timeline;
 import omui.view;
 import omui.ui.base;
+import workbench.view;
 import omui.lang.ts;
 import mstudio;
 import mcpplibs.os;
@@ -19,6 +20,8 @@ import openas;
 import :record;
 
 namespace mstudio::work {
+
+using namespace workbench;
 
 namespace {
 namespace agent = meng::agent;
@@ -84,7 +87,7 @@ std::vector<Shown> shown_of(const Read& record, const Stretch& stretch) {
         if (kind == agent::ActKind::look || (kind == agent::ActKind::refuse && done.places.empty())) continue;
         const omui::ActMotion& motion = theme.act(done.kind, done.operation, done.actor, {}, done.number);
         if (motion.hidden) continue;
-        out.push_back({.at = done.at, .ended = done.at, .seen = omui::seen_for(motion), .who = done.actor,
+        out.push_back({.at = done.at, .ended = done.at, .seen = workbench::seen_for(motion), .who = done.actor,
                        .subject = done.places.empty() ? std::string() : done.places.front().substr(0, done.places.front().find('/')),
                        .words = kind == agent::ActKind::say && done.why.empty() ? done.said : done.why, .regions = {}});
         if (done.shown) out.back().shown = timeline::Showing{done.shown->began, done.shown->ended};
@@ -998,6 +1001,8 @@ Pictures pictures(std::filesystem::path project, Processes processes, std::funct
 }  // namespace mstudio::work
 
 namespace mstudio {
+
+using namespace workbench;
 
 namespace {
 

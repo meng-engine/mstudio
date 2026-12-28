@@ -10,6 +10,8 @@ import mcpplibs.os;
 
 namespace mstudio {
 
+using namespace workbench;
+
 using meng::agent::json_text;
 
 namespace plugin_files {
@@ -221,7 +223,7 @@ struct PluginFiles::Impl final : meng::agent::Sources {
             were.emplace_back(plugin, std::move(before));
             for (const std::string& path : written) {
                 if (!runs || plugin_files::kind_of(path) != "manifest" || !wanted[within].contains(path)) continue;
-                const auto now = load_manifest(plugin->directory / mcpplibs::os::fs::from_utf8(path));
+                const auto now = plugin_manifest(plugin->directory / mcpplibs::os::fs::from_utf8(path));
                 if (!now) return back(std::format("`{}` does not load so: {} (its files are as they were)", name, to_text(now.error())));
                 for (const std::string& effect : now->effects)
                     if (!std::ranges::contains(effects, effect))

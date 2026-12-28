@@ -11,6 +11,8 @@ import mlibs.delivery.bundle;
 
 namespace mstudio::cli {
 
+using namespace workbench;
+
 namespace {
 
 namespace os = mcpplibs::os;
@@ -66,7 +68,7 @@ int plugin_index(const meng::agent::Arguments& arguments, std::ostream& out, std
             for (const auto& entry : std::filesystem::directory_iterator(os::fs::extended(apart), error)) {
                 const std::string name = os::fs::utf8(entry.path().filename());
                 if (!name.ends_with(".plugin.xdef.ts") && !name.ends_with(".plugin.xdef.json")) continue;
-                if (auto read = load_manifest(apart / entry.path().filename())) manifest = std::move(*read);
+                if (auto read = plugin_manifest(apart / entry.path().filename())) manifest = std::move(*read);
                 else problem = to_text(read.error());
             }
         std::filesystem::remove_all(os::fs::extended(apart), error);

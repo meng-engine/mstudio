@@ -2,7 +2,7 @@
 // floor, a crate and a ball) with hanim's documents beside it: the world read as a scene and its nodes; the crate moved
 // by a viewport's edit and taken back; a sphere added and taken back; the ball painted and taken back; the camera aimed
 // at the crate and taken back.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

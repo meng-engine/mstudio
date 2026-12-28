@@ -2,7 +2,7 @@
 // a square and a disc drawn as paths, a ball as a circle) with hanim's documents and the vector service beside them: an
 // outline read and one there is not, an anchor put on a segment and taken back, the disc united into the square and
 // both taken back, a star drawn and taken out again, the square grown and taken back.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

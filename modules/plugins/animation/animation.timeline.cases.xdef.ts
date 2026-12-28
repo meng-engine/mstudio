@@ -1,6 +1,6 @@
 // The animation designer's cases: as an agent asks them, without a `timeline` subject beside it (a check holds the
 // plugin alone) — the clips and keys of nothing, a clip chosen and the snap set, each taken back.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

@@ -15,6 +15,7 @@ import omui.semantic;
 import omui.agent;
 import omui.player;
 import omui.ui.base;
+import workbench.view;
 import omui.film;
 import omui.lang.ts;
 import mlibs.error;
@@ -2200,7 +2201,7 @@ private:
 std::unique_ptr<player::Designer> make(Player& designed) { return std::make_unique<Design>(designed); }
 
 // Linked into a program, it says so before the program's main: a player in development mode then has it.
-[[maybe_unused]] const bool provided = (player::provide_designer(&make), true);
+[[maybe_unused]] const bool provided = (player::provide_designer(&make), workbench::show_acts(), true);  // who designs with whom is seen as it is done
 
 }  // namespace
 

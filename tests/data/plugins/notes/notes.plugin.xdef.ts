@@ -1,5 +1,5 @@
 // A script plugin: notes on a design's nodes, kept by asking the workbench (it has no store of its own).
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 export default definePlugin({
   name: "notes",

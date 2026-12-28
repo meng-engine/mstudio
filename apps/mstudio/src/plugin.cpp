@@ -11,6 +11,8 @@ import mstudio.editors;     // the components a view may name
 
 namespace mstudio::cli {
 
+using namespace workbench;
+
 namespace {
 
 using meng::agent::json_text;
@@ -124,7 +126,7 @@ int plugin_dev(const meng::agent::Arguments& arguments, std::ostream& out, std::
         std::ranges::copy(held->subjects(), std::back_inserter(out_subjects));
         return out_subjects;
     };
-    PluginHost host({.workbench_major = workbench_major,
+    PluginHost host({.gives = given_interfaces(),
                      .request = [&](const Manifest& plugin, std::string_view request) { return answer_plugin(plugin, request, subjects()); },
                      .limits = {},
                      .told = {},
@@ -153,7 +155,7 @@ int plugin_dev(const meng::agent::Arguments& arguments, std::ostream& out, std::
                                          .app = std::format("mstudio.plugin.{}", name),
                                          .interface_name = std::string(workbench_interface),
                                          .spec = {},
-                                         .session = [&] { return std::make_unique<Fresh>(subjects, openas::Actor{openas::Kind::agent, {}, {}}); },
+                                         .session = [&](const auto&) { return std::make_unique<Fresh>(subjects, openas::Actor{openas::Kind::agent, {}, {}}); },
                                          .wake = {},
                                          .loopback = std::nullopt,
                                          .per_connection = 0};

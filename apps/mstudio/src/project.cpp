@@ -22,6 +22,8 @@ import mlibs.quote;
 
 namespace mstudio::cli {
 
+using namespace workbench;
+
 namespace {
 
 using omui::Value;

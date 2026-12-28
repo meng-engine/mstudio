@@ -15,7 +15,7 @@ const std::filesystem::path data = std::filesystem::path(__FILE__).parent_path()
 static UTest cases{"mstudio.layout", [] {
     "the example layout: a window of areas, a tab group, the canvas and its card; written back, read the same"_test = [] {
         const auto layout = mstudio::load_layout(data / "studio.workbench.xdef.ts");
-        expect(layout.has_value()) << (layout ? std::string() : mstudio::to_text(layout.error()));
+        expect(layout.has_value()) << (layout ? std::string() : workbench::to_text(layout.error()));
         if (!layout) return;
         const auto areas = mstudio::areas_of(*layout);
         expect(eq(areas.size(), std::size_t{4}));
@@ -66,12 +66,12 @@ static UTest cases{"mstudio.layout", [] {
         const auto read = mstudio::read_layout(R"({"$format":"workbench@1","workbench":{"home":"nowhere","windows":[{"id":"main","root":{"split":"row","children":[{"area":"a","editor":"outline"}]}}],"canvas":{"cards":[{"id":"a","editor":"preview"}]}}})", "bad");
         expect(!read.has_value());
         if (read) return;
-        const std::string said = mstudio::to_text(read.error());
+        const std::string said = workbench::to_text(read.error());
         expect(said.contains("two children or more") && said.contains("`a` is taken") && said.contains("home is the canvas or an area's id")) << said;
         auto layout = mstudio::load_layout(data / "studio.workbench.xdef.ts");
         if (!layout) return;
         const std::vector<std::string> known{"outline", "preview", "properties"};
         const auto problems = mstudio::check_editors(*layout, known);
-        expect(eq(problems.size(), std::size_t{1}) && problems[0].message.contains("`source`")) << mstudio::to_text(problems);
+        expect(eq(problems.size(), std::size_t{1}) && problems[0].message.contains("`source`")) << workbench::to_text(problems);
     };
 }};

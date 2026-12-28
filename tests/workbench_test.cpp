@@ -19,7 +19,7 @@ namespace {
 const std::filesystem::path data = std::filesystem::path(__FILE__).parent_path() / "data";
 
 struct Desk {
-    mstudio::PluginHost plugins;
+    workbench::PluginHost plugins{mstudio::host_options()};
     std::unique_ptr<mstudio::Workbench> workbench;
     std::unique_ptr<agent::SubjectSession> session;
     explicit Desk(openas::Actor actor = {openas::Kind::person, "ana", {}}) {
@@ -397,38 +397,38 @@ static UTest cases{"mstudio.workbench", [] {
     };
     test("what waits for a kind is activated by a canvas card that opens it, and by an editor type added after the area that shows it") = [] {
         // A service with no subject, enabled and waiting for the kind `clips`.
-        const auto waiting = [](mstudio::PluginHost& host) {
-            mstudio::Manifest manifest;
+        const auto waiting = [](workbench::PluginHost& host) {
+            workbench::Manifest manifest;
             manifest.name = "clips.service";
             manifest.version = {0, 1, 0};
-            manifest.role = mstudio::Role::service;
-            manifest.tier = mstudio::Tier::builtin;
+            manifest.role = workbench::Role::service;
+            manifest.tier = workbench::Tier::builtin;
             manifest.kinds = {"clips"};
-            struct Nothing final : mstudio::Plugin {};
-            host.add_builtin(manifest, [](const mstudio::Manifest&) { return std::make_unique<Nothing>(); });
+            struct Nothing final : workbench::Plugin {};
+            host.add_builtin(manifest, [](const workbench::Manifest&) { return std::make_unique<Nothing>(); });
             expect(fatal(host.enable("clips.service").has_value()));
         };
         {
-            mstudio::PluginHost host;
+            workbench::PluginHost host{mstudio::host_options()};
             waiting(host);
             mstudio::Workbench workbench(*mstudio::load_layout(data / "studio.workbench.xdef.ts"), host);
             workbench.add_editor({.id = "clips", .opens = {"clips"}, .plugin = {}});
-            expect(host.find("clips.service")->state == mstudio::PluginState::enabled) << "no area or card shows it yet";
+            expect(host.find("clips.service")->state == workbench::PluginState::enabled) << "no area or card shows it yet";
             agent::SubjectSession session({&workbench}, {.actor = {openas::Kind::person, "ana", {}}});
             std::string said;
             session.request(R"({"op":"workbench.canvas.place","editor":"clips","x":0,"y":0})", [&](std::string_view record) { said += record; });
             expect(said.contains("\"exitCode\":0")) << said;
-            expect(host.find("clips.service")->state == mstudio::PluginState::active) << "a card opens what its editor opens";
+            expect(host.find("clips.service")->state == workbench::PluginState::active) << "a card opens what its editor opens";
         }
         {
-            mstudio::PluginHost host;
+            workbench::PluginHost host{mstudio::host_options()};
             waiting(host);
             mstudio::Layout layout = *mstudio::load_layout(data / "studio.workbench.xdef.ts");
             mstudio::find_area(layout, "outline")->editor = "clips";  // shown before the type is known
             mstudio::Workbench workbench(std::move(layout), host);
-            expect(host.find("clips.service")->state == mstudio::PluginState::enabled);
+            expect(host.find("clips.service")->state == workbench::PluginState::enabled);
             workbench.add_editor({.id = "clips", .opens = {"clips"}, .plugin = {}});
-            expect(host.find("clips.service")->state == mstudio::PluginState::active) << "the type added: what the areas show is opened";
+            expect(host.find("clips.service")->state == workbench::PluginState::active) << "the type added: what the areas show is opened";
         }
     };
     test("the agents governed: levels read and set (a person raises, an agent only lowers), participants, and a stop for all") = [] {

@@ -1,6 +1,6 @@
 // The tables' cases, as an agent asks them, over the shop's items (fixtures/items.csv): a price changed and taken back, a
 // row put in and taken out again, a column there is not.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

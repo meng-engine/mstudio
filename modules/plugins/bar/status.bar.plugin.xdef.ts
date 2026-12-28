@@ -2,7 +2,7 @@
 // shows it is given (`provided` signals and models), what its items do are the window's verbs: it has no code of its own.
 // Chosen by the person ("Use its bar" in Plugins, or on Mui's card); Mui herself, at its start, stays the program's.
 // `mstudio plugin check` runs it through Meng Studio's suite.
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 export default definePlugin({
   name: "status.bar",

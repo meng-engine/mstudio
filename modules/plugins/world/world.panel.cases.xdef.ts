@@ -1,7 +1,7 @@
 // The world panel's cases, as an agent asks them, over their fixture (`fixtures/`: a world of meng's — a floor, a crate
 // that falls onto it and a hero with a player's seat) with meng's worlds beside it: no seats while it is not played; the
 // world played, its one seat listed, the crate landing among the events; a step played; stopped, its seats gone.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

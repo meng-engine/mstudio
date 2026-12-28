@@ -17,7 +17,7 @@ export module mstudio:plugin_design;
 import std;
 import meng.agent;
 import meng.agent.control;
-import :host;
+import workbench;
 import :plugin_files;
 
 export namespace mstudio {
@@ -26,7 +26,7 @@ class PluginDesign final : public meng::agent::DesignSubject {
 public:
     // The plugin `name` that `host` holds (found in a directory), its history kept in `history` (none: the plugin's
     // `.mstudio/history`). Both outlive it. A history whose last commit an agent made makes that agent its author.
-    PluginDesign(PluginHost& host, std::string name, std::filesystem::path history = {});
+    PluginDesign(workbench::PluginHost& host, std::string name, std::filesystem::path history = {});
     ~PluginDesign() override;
     PluginDesign(const PluginDesign&) = delete;
     PluginDesign& operator=(const PluginDesign&) = delete;

@@ -20,6 +20,8 @@ import :notice;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 // hanim's documents as a built-in domain plugin: what the workbench's editors open.
@@ -252,7 +254,7 @@ struct Project::Impl {
     void start_record() {
         if (!record) return;
         const auto when = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
-        const std::filesystem::path kept = directory / ".mstudio" / "work";
+        const std::filesystem::path kept = records_of(directory) / "work";
         std::string name = std::format("{:%Y-%m-%dT%H-%M-%SZ}", when);
         std::error_code ignored;
         for (int again = 2; std::filesystem::exists(mcpplibs::os::fs::extended(kept / (name + ".requests.jsonl")), ignored); ++again) name = std::format("{:%Y-%m-%dT%H-%M-%SZ}-{}", when, again);
@@ -270,7 +272,8 @@ struct Project::Impl {
                                                                                       // The person's arranging of areas while what was missed plays is of the view too.
                                                                                       return of_the_view(act) || (studio->catching_up() && act.operation.starts_with("workbench.") && act.actor.starts_with("person"));
                                                                                   },
-                                                                                  .looking = looks_at_the_record});
+                                                                                  .looking = looks_at_the_record,
+                                                                                  .within = directory});
         if (started) recorder = std::move(*started);
         else if (told) told(std::format("the session is not recorded: {}", started.error()));
     }
@@ -446,15 +449,12 @@ std::expected<std::unique_ptr<Project>, std::string> Project::open(Opening openi
     impl.record_pointer = opening.record_pointer;
     impl.watches = opening.watches;
     impl.told = opening.told;
-    impl.plugins = std::make_unique<PluginHost>(HostOptions{.workbench_major = workbench_major,
-                                                                  .request = [&impl](const Manifest& plugin, std::string_view request) { return impl.answered(plugin, request); },
-                                                                  .limits = {},
-                                                                  .service_limits = {},
-                                                                  .project = dir,
-                                                                  .agreements = opening.agreements,
-                                                                  .shipped = opening.carried,
-                                                                  .told = {},
-                                                                  .author_cap = {}});
+    HostOptions hosted = host_options();
+    hosted.request = [&impl](const Manifest& plugin, std::string_view request) { return impl.answered(plugin, request); };
+    hosted.project = dir;
+    hosted.agreements = opening.agreements;
+    hosted.shipped = opening.carried;
+    impl.plugins = std::make_unique<PluginHost>(std::move(hosted));
     PluginHost& plugins = *impl.plugins;
     plugins.on_change([&impl](std::string_view what, const PluginEntry& plugin) {
         if (what == "deactivated" || what == "disabled") impl.served.erase(plugin.manifest.name);
@@ -481,7 +481,7 @@ std::expected<std::unique_ptr<Project>, std::string> Project::open(Opening openi
     });
     if (auto enabled = plugins.enable("mstudio.plugin.files"); !enabled) return std::unexpected(enabled.error());
     // Every domain's sources under one history — the authority's, where this project follows another's.
-    impl.history = std::make_unique<ProjectHistory>([&impl] { return impl.plugins ? impl.plugins->subjects() : std::vector<meng::agent::Subject*>{}; }, dir / ".mstudio" / "history");
+    impl.history = std::make_unique<ProjectHistory>([&impl] { return impl.plugins ? impl.plugins->subjects() : std::vector<meng::agent::Subject*>{}; }, records_of(dir) / "history");
     impl.history->on_ask([&impl, theirs](const meng::agent::Request& request) {
         if (const auto files = impl.served.find("mstudio.plugin.files"); files != impl.served.end()) static_cast<PluginFilesDomain&>(*files->second).files.by(request.actor, request.joined || theirs);
     });

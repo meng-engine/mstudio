@@ -7,6 +7,8 @@ import mstudio.vector;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 struct VectorPlugin final : Plugin {

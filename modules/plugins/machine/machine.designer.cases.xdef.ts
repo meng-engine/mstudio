@@ -2,7 +2,7 @@
 // canvas's behaviour) with the project's documents beside it: a machine drawn and one there is not, an edit refused with
 // what to name, a state placed and taken back, the scope set and taken back; a behaviour drawn, a transition of it
 // drawn and taken back, a state taken out with what goes to it.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

@@ -19,7 +19,7 @@ double wall_now() { return std::chrono::duration<double>(std::chrono::system_clo
 void Studio::read_reviews(omui::Runtime& runtime, const std::filesystem::path& project) {
     const auto& books = runtime.kernel_books();
     if (project.empty() || !books.annotations) return;
-    reviews_file_ = project / ".mstudio" / "reviews" / "book.json";
+    reviews_file_ = records_of(project) / "reviews" / "book.json";
     if (const auto text = mcpplibs::os::fs::read(reviews_file_); text && !text->empty())
         if (const auto read = books.annotations->restore(*text, runtime.now().count(), wall_now(), books.changes ? books.changes->last() : 0); !read) {
             say(words("reviews.unread", omui::Value{}.set("why", read.error())));

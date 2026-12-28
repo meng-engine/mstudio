@@ -14,6 +14,8 @@ import mcpplibs.os;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 // A plugin's usage as JSON: what `workbench.plugin.list` and `describe` give.
 std::string usage_json(const PluginUsage& usage) {
@@ -771,16 +773,7 @@ void Workbench::govern(Governance governance) {
     impl_->governance = std::move(governance);
     // A plugin does no more than its author may: an agent's level bounds what the plugins it wrote run without asking
     // (observe: reading; propose and edit: reversible changes; open: everything declared); a person's, everything.
-    impl_->plugins->bound_authors([levels = impl_->governance.levels](const openas::Actor& author) {
-        if (author.kind == openas::Kind::person || !levels) return openas::Cap{openas::Effect::external};
-        switch (levels->of(author)) {
-            case meng::agent::control::Level::observe: return openas::Cap{openas::Effect::read};
-            case meng::agent::control::Level::propose:
-            case meng::agent::control::Level::edit: return openas::Cap{openas::Effect::reversible};
-            case meng::agent::control::Level::open: return openas::Cap{openas::Effect::external};
-        }
-        return openas::Cap{openas::Effect::read};
-    });
+    impl_->plugins->bound_authors(cap_by(impl_->governance.levels));
 }
 const Governance& Workbench::governance() const noexcept { return impl_->governance; }
 
@@ -1351,7 +1344,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
                                    openas::exit_code::failed);
             const std::string undo = std::format(R"({{"op":"workbench.policy.set","level":"{}"{}}})", control::level_name(before),
                                                  agent.empty() ? std::string() : std::format(",\"agent\":{}", json_text(agent)));
-            mlibs::log::log(mlibs::log::Level::info, "studio.policy",
+            mlibs::log::log(mlibs::log::Level::info, "workbench.policy",
                             std::format("{} set {} to {} (was {})", openas::format(request.actor), agent.empty() ? std::string("every agent") : agent, control::level_name(*level),
                                         control::level_name(before)),
                             std::source_location::current());
@@ -1390,7 +1383,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
                                    openas::exit_code::failed);
             const std::uint64_t number = rule.access->give(*grant);
             const std::string undo = std::format(R"({{"op":"workbench.revoke","grant":{}}})", number);
-            mlibs::log::log(mlibs::log::Level::info, "studio.policy", std::format("{} gave grant {}: {}", openas::format(request.actor), number, openas::format(*grant)),
+            mlibs::log::log(mlibs::log::Level::info, "workbench.policy", std::format("{} gave grant {}: {}", openas::format(request.actor), number, openas::format(*grant)),
                             std::source_location::current());
             answer.changed(std::format("grants/{}", number), "grant", "insert", json_text(openas::format(*grant)));
             answer.undo(undo);
@@ -1410,7 +1403,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
                                    openas::exit_code::failed);
             (void)rule.access->revoke(static_cast<std::uint64_t>(*number));
             const std::string undo = std::format(R"({{"op":"workbench.grant","grant":{}}})", json_text(openas::format(found->grant)));
-            mlibs::log::log(mlibs::log::Level::info, "studio.policy", std::format("{} took back grant {}", openas::format(request.actor), *number), std::source_location::current());
+            mlibs::log::log(mlibs::log::Level::info, "workbench.policy", std::format("{} took back grant {}", openas::format(request.actor), *number), std::source_location::current());
             answer.changed(std::format("grants/{}", *number), "grant", "remove");
             answer.undo(undo);
             answer.data(std::format(R"({{"revoked":{},"undo":{}}})", *number, undo));
@@ -1421,7 +1414,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
             // Everything given to agents taken back at once: every agent at observe (its own level too), grants, standing
             // approvals, claims, transactions under way. A person raises the level again; the stop has no undo.
             const std::string by = openas::format(request.actor);
-            mlibs::log::log(mlibs::log::Level::warning, "studio.policy", std::format("{} stopped every agent", by), std::source_location::current());
+            mlibs::log::log(mlibs::log::Level::warning, "workbench.policy", std::format("{} stopped every agent", by), std::source_location::current());
             rule.levels->level = control::Level::observe;
             rule.levels->agents.clear();
             rule.access->set_policy(control::policy_of(control::Level::observe, rule.levels->merges));

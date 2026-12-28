@@ -1,4 +1,4 @@
-import { definePlugin } from "mstudio/define";
+import { definePlugin } from "workbench/define";
 
 // A domain served by a program of its own: the workbench starts `bin/tables` in the project's directory and speaks to it
 // a line at a time. Any editor over a design edits the tables.

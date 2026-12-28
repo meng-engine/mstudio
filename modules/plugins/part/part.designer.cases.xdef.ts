@@ -2,7 +2,7 @@
 // 80 with four holes, 6 thick) with the subject `part` beside it: the plate shown as a scene with nothing chosen; a hole
 // picked, shown with the dimension that holds it, its radius changed and taken back; a parameter set and taken back; the
 // sketch drawn flat and a hole's middle dragged there, taken back.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

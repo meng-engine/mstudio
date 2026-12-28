@@ -1,2 +1,2 @@
-import { operation } from "mstudio/plugin";
+import { operation } from "workbench/plugin";
 operation("greedy.publish", () => ({ sent: true }));

@@ -10,9 +10,8 @@ export module mstudio:workbench;
 import std;
 import meng.agent;
 import meng.agent.control;
-import :plugin;
+import workbench;
 import :layout;
-import :host;
 import meng.agent.control;
 
 export namespace mstudio {
@@ -106,13 +105,13 @@ class Workbench final : public meng::agent::Subject {
 public:
     // Over a project's layout (what `workbench.layout.reset` goes back to) and the host of its plugins (kept by
     // reference: it outlives the workbench).
-    Workbench(Layout project, PluginHost& plugins);
+    Workbench(Layout project, workbench::PluginHost& plugins);
     ~Workbench() override;
     Workbench(const Workbench&) = delete;
     Workbench& operator=(const Workbench&) = delete;
 
     // The host of its plugins (what an editor of a plugin's type reads the plugin's view from).
-    [[nodiscard]] PluginHost& plugins() noexcept;
+    [[nodiscard]] workbench::PluginHost& plugins() noexcept;
     // A built-in editor type (the generic editors register theirs).
     void add_editor(EditorType type);
     // Built in, then the enabled plugins' contributions.
@@ -168,7 +167,7 @@ public:
     [[nodiscard]] meng::agent::Sources& sources() noexcept;
 
     [[nodiscard]] std::string_view name() const noexcept override { return "workbench"; }
-    [[nodiscard]] std::string_view interface_name() const noexcept override { return workbench_interface; }
+    [[nodiscard]] std::string_view interface_name() const noexcept override { return workbench::workbench_interface; }
     [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override { return {.observation = true, .control = true}; }
     [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override;
     [[nodiscard]] meng::agent::control::Guide guide() const noexcept override;

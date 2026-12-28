@@ -14,14 +14,14 @@ export module mstudio:plugin_files;
 import std;
 import openas;
 import meng.agent;
-import :host;
+import workbench;
 
 export namespace mstudio {
 
 class PluginFiles final : public meng::agent::Carded<meng::agent::DesignSubject> {
 public:
     // Those of `host` inside `project`; `held`: the endings of the files other domains have. `host` outlives it.
-    PluginFiles(PluginHost& host, std::filesystem::path project, std::vector<std::string> held);
+    PluginFiles(workbench::PluginHost& host, std::filesystem::path project, std::vector<std::string> held);
     ~PluginFiles() override;
     PluginFiles(const PluginFiles&) = delete;
     PluginFiles& operator=(const PluginFiles&) = delete;

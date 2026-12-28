@@ -51,7 +51,7 @@ static UTest cases{"mstudio.bundle", [] {
         const fs::path root = fs::temp_directory_path() / std::format("mstudio-bundle-{}", std::random_device{}());
         fs::remove_all(root);
         fs::create_directories(root / "project");
-        mstudio::user_agreements_at(root / "user" / "agreed-plugins.json");  // never this machine's user's
+        workbench::user_agreements_at(root / "user" / "agreed-plugins.json");  // never this machine's user's
         (void)os::fs::write(root / "key.hex", publisher_seed);
         const std::string key = os::fs::utf8(root / "key.hex");
         expect(fatal(eq(invoke({"mstudio", "plugin", "new", "notes", "--role", "view", "--dir", os::fs::utf8(root / "notes")}).code, 0)));
@@ -136,7 +136,7 @@ static UTest cases{"mstudio.bundle", [] {
         fs::remove_all(root);
         fs::create_directories(root / "project" / ".mstudio" / "plugins");
         fs::create_directories(root / "victim");
-        mstudio::user_agreements_at(root / "user" / "agreed-plugins.json");
+        workbench::user_agreements_at(root / "user" / "agreed-plugins.json");
         (void)os::fs::write(root / "project" / "keep.txt", "mine");
         (void)os::fs::write(root / "victim" / "keep.txt", "mine too");
         expect(fatal(eq(invoke({"mstudio", "plugin", "new", "notes", "--role", "view", "--dir", os::fs::utf8(root / "notes")}).code, 0)));

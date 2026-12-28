@@ -76,19 +76,19 @@ export const two = animation({
 std::string text_of(const std::filesystem::path& directory) { return mcpplibs::os::fs::read(directory / "bounce.animation.xdef.json").value_or(""); }
 
 // hanim's documents as their domain plugin, the one plugin enabled.
-struct Domain final : mstudio::Plugin {
+struct Domain final : workbench::Plugin {
     hanim::studio::Documents documents;
     explicit Domain(const std::filesystem::path& directory) : documents(directory) {}
     std::vector<agent::Subject*> subjects() override { return {&documents}; }
 };
 Domain* made = nullptr;  // the one plugin, while it is active
 
-mstudio::Manifest domain_manifest() {
-    mstudio::Manifest manifest;
+workbench::Manifest domain_manifest() {
+    workbench::Manifest manifest;
     manifest.name = "hanim.documents";
     manifest.version = {0, 1, 0};
-    manifest.role = mstudio::Role::domain;
-    manifest.tier = mstudio::Tier::builtin;
+    manifest.role = workbench::Role::domain;
+    manifest.tier = workbench::Tier::builtin;
     manifest.design = std::string(agent::design_protocol);
     manifest.effects = {"read", "reversible"};
     return manifest;
@@ -117,7 +117,7 @@ Said say(agent::Session& session, std::string_view line) {
 // The workbench over the project, its editors in a window, and the books every participant shares.
 struct Desk {
     std::filesystem::path project;
-    mstudio::PluginHost plugins;
+    workbench::PluginHost plugins{mstudio::host_options()};
     std::unique_ptr<mstudio::Workbench> workbench;
     std::unique_ptr<editors::Studio> studio;
     mstudio::Governance rule{.access = std::make_shared<agent::control::Access>(agent::control::policy_of(agent::control::Level::edit, {})),
@@ -142,13 +142,13 @@ struct Desk {
               }
               return options;
           }()) {
-        plugins.add_builtin(domain_manifest(), [dir = project](const mstudio::Manifest&) {
+        plugins.add_builtin(domain_manifest(), [dir = project](const workbench::Manifest&) {
             auto domain = std::make_unique<Domain>(dir);
             made = domain.get();
             return domain;
         });
         expect(fatal(plugins.enable("hanim.documents").has_value()));
-        plugins.on_change([](std::string_view what, const mstudio::PluginEntry& plugin) {
+        plugins.on_change([](std::string_view what, const workbench::PluginEntry& plugin) {
             if (plugin.manifest.name == "hanim.documents" && (what == "deactivated" || what == "disabled")) made = nullptr;
         });
         rule.clock = [this] { return now; };

@@ -12,6 +12,8 @@ import hanim.document;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 namespace agent = meng::agent;

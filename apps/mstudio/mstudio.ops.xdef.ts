@@ -100,6 +100,7 @@ export default defineOps({
         { name: "document", type: "string", doc: "the document the preview opens on: `walk`, or one of a subject by its name, `timeline:film` (absent: the whole project on its canvas)", optional: true },
         { name: "panes", type: "bool", doc: "open in panes — the outline, the preview over its timeline, the properties — instead of on the canvas, where the project keeps no layout of its own", optional: true },
         { name: "plugins", type: "path", doc: "a directory of script plugins (each a directory with its <name>.plugin.xdef.ts): found and enabled; an area of a type one contributes draws its view (the timeline designer: modules/plugins)", optional: true },
+        { name: "records", type: "path", doc: "keep the records of the making in this directory instead of the project's own `.mstudio/`, from now on: each session's work, the history with what was not taken, the remarks and reviews. The sources stay where they are; the project's own `.mstudio` named, they are kept there again", optional: true },
         { name: "replay", type: "path", doc: "a replay of the design (replay@1, as design.history.export writes it): the subject `replay` beside the documents, its steps edited in the window and filmed by the development player as the page plays it", optional: true },
         { name: "png", type: "path", doc: "draw the window once, headless, into this PNG and end", optional: true },
         { name: "gpu", type: "bool", doc: "draw on the GPU (true) or the CPU (false); absent: the program's choice", optional: true },

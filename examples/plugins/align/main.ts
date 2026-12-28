@@ -1,4 +1,4 @@
-import { operation, request } from "mstudio/plugin";
+import { operation, request } from "workbench/plugin";
 
 type Asked = { of?: string; nodes?: string[]; subject?: string };
 type Box = { address: string; label: string; box: [number, number, number, number]; moves: [string, string] | null };
