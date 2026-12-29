@@ -25,9 +25,9 @@ sources = ["src/*.cpp"]
 
 [dependencies]
 mstudio.project = { path = "../../modules/project", features = ["worlds", "behaviors", "assets", "vector", "designers"] }
-omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "ded63ba874446567d6e637703b065f4349499eef" }
+omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "4b935c19211f9347a245ebd20bea624a0b555739" }
 mcpplibs.os    = "0.4.27"
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "87a12b3c17f15df9a97c2ac98c1f2ca47df75575", features = ["remote"] }  # the link of a project it follows
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "3a944faf93075af1a4e3ce854159c7570a8d6a8b", features = ["remote"] }  # the link of a project it follows
 openlifa.openas = "0.2.8"
 
 # tests/: the packed page in a headless Chromium, on the machine that has one.
@@ -38,12 +38,12 @@ discover = ["!tests/**"]
 mcpplibs.mtest = "0.11.7"
 
 [target.'cfg(not(os = "emscripten"))'.dev-dependencies]
-omui.devtools = { git = "https://github.com/meng-engine/omui", rev = "ded63ba874446567d6e637703b065f4349499eef" }
+omui.devtools = { git = "https://github.com/meng-engine/omui", rev = "4b935c19211f9347a245ebd20bea624a0b555739" }
 # join_test: the window whose project the page follows, over TLS.
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "ded63ba874446567d6e637703b065f4349499eef" }
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "4b935c19211f9347a245ebd20bea624a0b555739" }
 mlibs.http = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea6bf278fd30af7b561f7cfa485452", features = ["tls"] }
 mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea6bf278fd30af7b561f7cfa485452" }  # what the page shows, read back
 nlohmann.json  = "3.12.0"
 
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "ded63ba874446567d6e637703b065f4349499eef", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "4b935c19211f9347a245ebd20bea624a0b555739", host-module = true }

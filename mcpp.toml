@@ -27,9 +27,9 @@ kind = "lib"
 sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
-workbench = { git = "https://github.com/meng-engine/workbench", rev = "531940eafbf8be9c286d57e249bc5604b4205da2" }  # plugins: their manifests, their host, what each may do
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "87a12b3c17f15df9a97c2ac98c1f2ca47df75575", features = ["host", "documents"] }
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "87a12b3c17f15df9a97c2ac98c1f2ca47df75575" }
+workbench = { git = "https://github.com/meng-engine/workbench", rev = "f0e5089ac65d6117fad7814017e093e6f4bc30a1" }  # plugins: their manifests, their host, what each may do
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "3a944faf93075af1a4e3ce854159c7570a8d6a8b", features = ["host", "documents"] }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "3a944faf93075af1a4e3ce854159c7570a8d6a8b" }
 openlifa.openas = "0.2.8"
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea6bf278fd30af7b561f7cfa485452", features = ["reader"] }
 mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea6bf278fd30af7b561f7cfa485452" }    # declarations evaluated to their snapshots
@@ -40,7 +40,7 @@ mcpplibs.os    = "0.4.27"
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"
 # plugins_test: a built-in plugin serving the suite's sample design (meng.agent.cts's Poster).
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "87a12b3c17f15df9a97c2ac98c1f2ca47df75575" }
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "3a944faf93075af1a4e3ce854159c7570a8d6a8b" }
 
 [workspace]
 members = [
