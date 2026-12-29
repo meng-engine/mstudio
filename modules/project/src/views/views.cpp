@@ -12,6 +12,8 @@ import omui.theme.neutral;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 struct ViewsDomain final : Plugin {

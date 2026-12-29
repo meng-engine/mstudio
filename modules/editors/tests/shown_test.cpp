@@ -19,7 +19,7 @@ namespace editors = mstudio::editors;
 
 namespace {
 
-struct PosterPlugin final : mstudio::Plugin {
+struct PosterPlugin final : workbench::Plugin {
     agent::cts::Poster poster;
     std::vector<agent::Subject*> subjects() override { return {&poster}; }
 };
@@ -38,7 +38,7 @@ const std::filesystem::path& scratch() {
 }
 
 struct Over {
-    std::string plugin;   // the plugin's `contributes.acts`
+    std::string plugin;   // the plugin's `acts`
     std::string project;  // data/looks.acts.xdef.ts
     std::string person;   // participants.acts
     std::string theme;    // put on the theme by hand: what the others are held to
@@ -46,7 +46,7 @@ struct Over {
 };
 
 struct Window {
-    mstudio::PluginHost plugins;
+    workbench::PluginHost plugins{mstudio::host_options()};
     std::unique_ptr<mstudio::Workbench> workbench;
     std::unique_ptr<editors::Studio> studio;
     std::filesystem::path project;
@@ -61,14 +61,13 @@ struct Window {
         std::filesystem::remove_all(project, ignored);
         std::filesystem::create_directories(project / "data", ignored);
         if (!over.project.empty()) write(over.project);
-        mstudio::Manifest manifest;
+        workbench::Manifest manifest;
         manifest.name = "poster";
         manifest.version = {0, 1, 0};
-        manifest.role = mstudio::Role::service;
-        manifest.tier = mstudio::Tier::builtin;
-        manifest.base = "workbench@1";
+        manifest.role = workbench::Role::service;
+        manifest.tier = workbench::Tier::builtin;
         manifest.acts = over.plugin;
-        plugins.add_builtin(std::move(manifest), [](const mstudio::Manifest&) { return std::make_unique<PosterPlugin>(); });
+        plugins.add_builtin(std::move(manifest), [](const workbench::Manifest&) { return std::make_unique<PosterPlugin>(); });
         expect(fatal(plugins.enable("poster").has_value()));
         workbench = std::make_unique<mstudio::Workbench>(editors::first_layout({}), plugins);
         editors::add_editors(*workbench);

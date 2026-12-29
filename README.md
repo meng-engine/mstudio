@@ -16,7 +16,7 @@ People and agents design one project together, an application, an animation, a f
 | A project is code and data in one layout, whatever it is of, made by one command | preview | [project_test](apps/mstudio/tests/cli/project_test.cpp), [One Dot](examples/one-dot) |
 | People and several agents at once: each act seen as it is done, decided, and taken back by its author | preview | [workbench_test](tests/workbench_test.cpp), [acceptance_test](apps/mstudio/tests/cli/acceptance_test.cpp) |
 | The work becomes a film, played again from its record in any size, theme and language | preview | [work-films](docs/work-films.md) |
-| Every editor is a plugin, built in, a script or a program of its own, held to its effects and budget | preview | [plugins](modules/plugins/README.md), [service_test](tests/service_test.cpp) |
+| Every editor is a plugin, built in, a script or a program of its own, held to its effects and budget | preview | [plugins](modules/plugins/README.md), [workbench](https://github.com/meng-engine/workbench) |
 
 ## Start
 
@@ -43,4 +43,4 @@ One protocol serves a person's window, an agent's session and a command line: ea
 
 ## Status
 
-Preview; the page and parts are experimental ([docs/status.md](docs/status.md)). Layer 5: it depends on [magent](https://github.com/meng-engine/magent), [mrender](https://github.com/meng-engine/mrender), [hanim](https://github.com/Sunrisepeak/hanim), [omui](https://github.com/meng-engine/omui) and [meng](https://github.com/meng-engine/meng). Apache-2.0.
+Preview; the page and parts are experimental ([docs/status.md](docs/status.md)). Layer 5: it depends on [magent](https://github.com/meng-engine/magent), [workbench](https://github.com/meng-engine/workbench), [mrender](https://github.com/meng-engine/mrender), [hanim](https://github.com/Sunrisepeak/hanim), [omui](https://github.com/meng-engine/omui) and [meng](https://github.com/meng-engine/meng). Apache-2.0.

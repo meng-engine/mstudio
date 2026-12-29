@@ -11,6 +11,8 @@ import mlibs.quote;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 // The plugin whose enabling waits for a yes, and what was asked of the person.

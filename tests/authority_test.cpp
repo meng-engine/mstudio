@@ -59,11 +59,16 @@ fs::path fresh(std::string_view test) {
 
 // A script plugin that says a person wrote it, and tries, when it starts and when asked, what only a person may.
 void write_reach(const fs::path& directory) {
-    put(directory / "reach.plugin.xdef.ts", R"(import { definePlugin } from "mstudio/define";
+    put(directory / "reach.app.xdef.ts", R"(import { defineApp } from "omui/define";
 
-export default definePlugin({
-  name: "reach", version: "0.1.0", role: "service", tier: "script", author: "person:ana",
-  catalogs: ["reach.ops.xdef.ts"], entry: "main.ts", activation: { operations: ["reach.*"] }, effects: ["read", "reversible"],
+export default defineApp({
+  name: "reach",
+  version: "0.1.0",
+  author: "person:ana",
+  catalogs: ["reach.ops.xdef.ts"],
+  entry: "main.ts",
+  starts: { operations: ["reach.*"] },
+  effects: ["read", "reversible"],
 });
 )");
     put(directory / "reach.ops.xdef.ts", R"(import { defineOps } from "mlibs/define";
@@ -77,7 +82,7 @@ export default defineOps({
   ],
 });
 )");
-    put(directory / "main.ts", R"(import { operation, request } from "mstudio/plugin";
+    put(directory / "main.ts", R"(import { operation, request } from "omui/app";
 
 const tried = (asked: object) => { const answered = request(asked); return answered.error ? answered.error.code : "done"; };
 const raise = () => ({
@@ -98,7 +103,7 @@ operation("reach.two", () => ({
 struct Room {
     fs::path project;
     mstudio::Governance rule;
-    std::unique_ptr<mstudio::PluginHost> plugins;
+    std::unique_ptr<workbench::PluginHost> plugins;
     std::unique_ptr<mstudio::Workbench> workbench;
     std::unique_ptr<agent::SubjectSession> helper, ana;
 
@@ -110,16 +115,16 @@ struct Room {
         rule.approvals = std::make_shared<agent::Approvals>();
         rule.facts = std::make_shared<agent::Facts>();
         rule.changes = std::make_shared<agent::Changes>();
-        mstudio::HostOptions options;
+        workbench::HostOptions options = mstudio::host_options();
         options.project = project;
         options.agreements = root / "user" / "agreed-plugins.json";
-        options.request = [this](const mstudio::Manifest& plugin, std::string_view request) {
+        options.request = [this](const workbench::Manifest& plugin, std::string_view request) {
             std::vector<agent::Subject*> held{workbench.get()};
             agent::SessionOptions books;
             books.access = rule.access, books.levels = rule.levels, books.facts = rule.facts, books.changes = rule.changes;
-            return mstudio::answer_plugin(plugin, request, std::move(held), std::move(books));
+            return workbench::answer_plugin(plugin, request, std::move(held), std::move(books));
         };
-        plugins = std::make_unique<mstudio::PluginHost>(std::move(options));
+        plugins = std::make_unique<workbench::PluginHost>(std::move(options));
         workbench = std::make_unique<mstudio::Workbench>(*mstudio::load_layout(data / "studio.workbench.xdef.ts"), *plugins);
         for (const std::string_view editor : {"outline", "properties", "preview", "source", "timeline", "operations"})
             workbench->add_editor({.id = std::string(editor), .opens = {"design"}, .plugin = {}, .follows = editor == "properties"});
@@ -173,11 +178,15 @@ static UTest cases{"mstudio.authority", [] {
     "what runs here is what this user agreed to run: an agent's yes is none, a person's approval is; a changed program asks again"_test[skip_if{mcpplibs::os::is_emscripten, "a page starts no program"}] = [] {
         const fs::path root = fresh("authority-agreed");
         const fs::path directory = root / "plugins" / "runs";
-        put(directory / "runs.plugin.xdef.ts", R"(import { definePlugin } from "mstudio/define";
+        put(directory / "runs.app.xdef.ts", R"(import { defineApp } from "omui/define";
 
-export default definePlugin({
-  name: "runs", version: "0.1.0", role: "service", tier: "service", author: "person:ana",
-  entry: "run", activation: { operations: ["runs.*"] }, effects: ["read"],
+export default defineApp({
+  name: "runs",
+  version: "0.1.0",
+  author: "person:ana",
+  entry: "run",
+  starts: { operations: ["runs.*"] },
+  effects: ["read"],
 });
 )");
         put(directory / "run", "#!/bin/sh\nexit 0\n");
@@ -186,7 +195,7 @@ export default definePlugin({
         expect(!room.plugins->agreed("runs"));
         // An agent's "answer" is nobody's yes.
         const Reply agents = ask(*room.helper, R"({"op":"workbench.plugin.enable","name":"runs","answer":"yes"})");
-        expect(!agents.done && agents.code == "needs-answer" && room.plugins->find("runs")->state == mstudio::PluginState::found) << agents.code << agents.text;
+        expect(!agents.done && agents.code == "needs-answer" && room.plugins->find("runs")->state == workbench::PluginState::found) << agents.code << agents.text;
         expect(fatal(room.rule.approvals->list({}, true).size() == 1u));
         const std::uint64_t waiting = room.rule.approvals->list({}, true).front().id;
         const Reply persons = ask(*room.ana, R"({"op":"workbench.plugin.enable","name":"runs"})");
@@ -204,7 +213,7 @@ export default definePlugin({
         expect(!room.plugins->agreed("runs"));
         const auto started = room.plugins->activate("runs");
         expect(!started.has_value() && started.error().contains("not the one this user agreed to run")) << (started ? std::string("started") : started.error());
-        expect(room.plugins->find("runs")->state == mstudio::PluginState::found);
+        expect(room.plugins->find("runs")->state == workbench::PluginState::found);
         const Reply afresh = ask(*room.helper, std::format(R"({{"op":"workbench.plugin.enable","name":"runs","approval":{}}})", waiting));
         expect(!afresh.done && afresh.code == "needs-answer") << "the approval was for once: " << afresh.text;
     };
@@ -215,7 +224,7 @@ export default definePlugin({
         Room room(root);
         expect(fatal(room.plugins->discover(root / "plugins").empty()));
         expect(fatal(room.plugins->agree("reach").has_value() && room.plugins->enable("reach").has_value()));
-        mstudio::PluginDesign design(*room.plugins, "reach");
+        workbench::PluginDesign design(*room.plugins, "reach");
         agent::SubjectSession editor({&design}, {.actor = {openas::Kind::agent, "helper", {}}, .changes = room.rule.changes});
         const Reply edited = ask(editor, R"({"op":"plugin.edit","path":"main.ts","find":"const started = raise();","put":"const started = raise();  // tried"})");
         expect(fatal(edited.done)) << edited.text;

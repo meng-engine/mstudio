@@ -3,21 +3,21 @@ export import mstudio;
 export import mstudio.editors;
 namespace mstudio {
   struct Domain {
-    Manifest manifest;
-    std::function<std::unique_ptr<Plugin>(const std::filesystem::path& project)> make;
+    workbench::Manifest manifest;
+    std::function<std::unique_ptr<workbench::Plugin>(const std::filesystem::path& project)> make;
     struct Drawer {
       std::string subject;
-      std::function<editors::Drawer(Plugin& served)> of;
-      std::function<void(Plugin& served)> device_leaves;
+      std::function<editors::Drawer(workbench::Plugin& served)> of;
+      std::function<void(workbench::Plugin& served)> device_leaves;
     };
     std::optional<Drawer> draws;
     std::vector<std::string> pictured;
-    std::function<Unsaved(Plugin& served)> unsaved;
-    std::function<void(Plugin& served)> save;
-    std::function<std::vector<std::string>(Plugin& served)> jobs;
-    std::function<void(Plugin& served, std::function<double()> now)> clock;
+    std::function<Unsaved(workbench::Plugin& served)> unsaved;
+    std::function<void(workbench::Plugin& served)> save;
+    std::function<std::vector<std::string>(workbench::Plugin& served)> jobs;
+    std::function<void(workbench::Plugin& served, std::function<double()> now)> clock;
   };
-  [[nodiscard]] Manifest domain_manifest(std::string name);
+  [[nodiscard]] workbench::Manifest domain_manifest(std::string name);
   struct Shots {
     std::function<std::optional<std::expected<meng::agent::Picture, std::string>>(std::string_view shot, double time, std::uint32_t width, std::uint32_t height, const meng::agent::PreviewAsk& asked)> picture;
     std::function<std::expected<editors::Drawing, std::string>(std::string_view shot, double time)> drawing;
@@ -36,7 +36,6 @@ namespace mstudio {
     std::string name;
     std::vector<Domain> domains;
     std::vector<std::filesystem::path> plugins;
-    std::vector<std::string> installed;
     std::filesystem::path agreements;
     std::filesystem::path carried;
     std::string document;
@@ -57,7 +56,7 @@ namespace mstudio {
     Project& operator=(const Project&) = delete;
     [[nodiscard]] const std::filesystem::path& directory() const noexcept;
     [[nodiscard]] const std::string& name() const noexcept;
-    [[nodiscard]] PluginHost& plugins() noexcept;
+    [[nodiscard]] workbench::PluginHost& plugins() noexcept;
     [[nodiscard]] Workbench& workbench() noexcept;
     [[nodiscard]] editors::Studio& studio() noexcept;
     void save();

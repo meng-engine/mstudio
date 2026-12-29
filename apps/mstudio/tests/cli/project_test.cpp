@@ -111,6 +111,6 @@ export default defineRequests([
     "a plugin through the same door"_test = [] {
         const Scratch scratch;
         const Ran made = invoke({"new", "notes", "--kind", "plugin", "--dir", scratch.at("notes")});
-        expect(eq(made.code, 0) && std::filesystem::exists(scratch.dir / "notes" / "notes.plugin.xdef.ts")) << made.out << made.err;
+        expect(eq(made.code, 0) && std::filesystem::exists(scratch.dir / "notes" / "notes.app.xdef.ts")) << made.out << made.err;
     };
 }};

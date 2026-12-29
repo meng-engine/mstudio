@@ -15,6 +15,8 @@ import mlibs.quote;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 omui::Element say(std::string what, std::string id) {

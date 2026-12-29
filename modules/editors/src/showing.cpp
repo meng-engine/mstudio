@@ -8,6 +8,8 @@ import meng.agent;
 import mlibs.quote;
 
 namespace mstudio::editors {
+
+using namespace workbench;
 namespace {
 
 using mlibs::quote::json;

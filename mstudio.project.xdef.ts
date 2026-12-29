@@ -13,7 +13,7 @@ export default defineProject({
     layer: 4,
     repository: "https://github.com/meng-engine/mstudio",
     // meng: its worlds, designed and played in the editor (the built-in domain `meng.world`, meng.runtime's `World`).
-    dependsOn: ["mlibs", "magent", "mrender", "hanim", "omui", "spec", "meng"],
+    dependsOn: ["mlibs", "magent", "mrender", "hanim", "omui", "spec", "meng", "workbench"],
     // What the lint keeps of its paths (design 2026-12-17 §5.1): its packages, tools and examples each say how an
     // agent reaches what they hold (D-174).
     lint: {

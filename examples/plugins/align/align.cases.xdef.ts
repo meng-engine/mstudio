@@ -1,6 +1,6 @@
 // The align plugin's cases over its fixture: three shapes in a crooked row, by their boxes (one 40 square about
 // (30, 60), a disc of 30 about (90, 100), a bar 60 by 20 about (250, 140)).
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 const nodes = ["row/objects/one", "row/objects/two", "row/objects/three"];
 

@@ -108,10 +108,11 @@ int plugin_dev(const meng::agent::Arguments& arguments, std::ostream& out, std::
 // mstudio connect (connect.cpp): an agent client's configuration given `mstudio mcp` as a server, beside its others.
 int connect(const meng::agent::Arguments& arguments, std::ostream& out, std::ostream& err);
 // mstudio pack | install (bundle.cpp): a plugin or a project's assets as a signed bundle; a bundle checked, a plugin held
-// to the suite before it is placed and enabled. The plugins a project installed and enabled, which `open` enables.
+// to the suite before it is placed and enabled.
 int pack(const meng::agent::Arguments& arguments, std::ostream& out, std::ostream& err);
 int install(const meng::agent::Arguments& arguments, const openas::Actor& actor, std::ostream& out, std::ostream& err);
-std::vector<std::string> installed_plugins(const std::filesystem::path& project);
+// mstudio plugin back (bundle.cpp): the version before of an installed plugin.
+int plugin_back(const meng::agent::Arguments& arguments, const openas::Actor& actor, std::ostream& out, std::ostream& err);
 // mstudio join | relay, open --share (remote.cpp; CO1): a participant without a window, a relay carrying ciphertext, and
 // the window made the workspace's authority (listening at `listen`, reached at `address`).
 int join(const meng::agent::Arguments& arguments, std::ostream& out, std::ostream& err);

@@ -4,7 +4,7 @@
 // change and its undo. Taking a shape out is the domain's kind's `remove` (from `tree` with its kinds); drawing a new one
 // is the domain's insert (hanim's documents: an object whose shape is `path`). Each answer's `undo` is the requests that
 // take the change back, in order. It keeps no state.
-import { operation, request } from "mstudio/plugin";
+import { operation, request } from "omui/app";
 
 type Asked = Record<string, unknown>;
 type Property = { name: string; type: string; value: unknown; write?: Asked | string };

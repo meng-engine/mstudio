@@ -8,7 +8,7 @@
 // the workbench says how one is started.
 //
 //     auto domain = mstudio::works([](const std::filesystem::path& project, const mstudio::work::Need& need) -> std::unique_ptr<meng::agent::Session> {
-//         return std::make_unique<mstudio::Service>(…);  // `mstudio serve`
+//         return std::make_unique<workbench::Service>(…);  // `mstudio serve`
 //     });
 export module mstudio.project.works;
 

@@ -51,7 +51,7 @@ static UTest cases{"mstudio.bundle", [] {
         const fs::path root = fs::temp_directory_path() / std::format("mstudio-bundle-{}", std::random_device{}());
         fs::remove_all(root);
         fs::create_directories(root / "project");
-        mstudio::user_agreements_at(root / "user" / "agreed-plugins.json");  // never this machine's user's
+        workbench::user_agreements_at(root / "user" / "agreed-plugins.json");  // never this machine's user's
         (void)os::fs::write(root / "key.hex", publisher_seed);
         const std::string key = os::fs::utf8(root / "key.hex");
         expect(fatal(eq(invoke({"mstudio", "plugin", "new", "notes", "--role", "view", "--dir", os::fs::utf8(root / "notes")}).code, 0)));
@@ -59,7 +59,7 @@ static UTest cases{"mstudio.bundle", [] {
         expect(fatal(eq(packed.code, 0))) << packed.out << packed.err;
         const Value made = answer_of(packed.out);
         const std::string publisher(made.get("publisher")->as_string());
-        expect(made.get("kind")->as_string() == "plugin" && made.get("name")->as_string() == "notes" && publisher.size() == 64) << made.json();
+        expect(made.get("kind")->as_string() == "app" && made.get("name")->as_string() == "notes" && publisher.size() == 64) << made.json();
         // Installed: the signature and every file checked, the suite passed in a directory apart, then placed and recorded.
         const std::string project = os::fs::utf8(root / "project");
         const Ran installed = invoke({"mstudio", "install", os::fs::utf8(root / "notes.bundle"), "--dir", project, "--publisher", publisher});
@@ -68,11 +68,21 @@ static UTest cases{"mstudio.bundle", [] {
         expect(done.get("enabled")->as_bool() && done.get("passed")->as_int() > 0) << done.json();
         // Installed by the person at the command line: theirs to run, kept in their own directory.
         expect(done.get("agreed")->as_bool() && os::fs::read(root / "user" / "agreed-plugins.json").value_or("").contains(R"("name":"notes")")) << done.json();
-        expect(fs::exists(root / "project" / ".mstudio" / "plugins" / "notes") && !fs::exists(root / "project" / ".mstudio" / "staging" / "notes-0.1.0"));
-        expect(os::fs::read(root / "project" / ".mstudio" / "installed.json").value_or("").contains(R"("name":"notes")"));
+        expect(fs::exists(root / "project" / ".mstudio" / "plugins" / "notes" / "0.1.0") && !fs::exists(root / "project" / ".mstudio" / "plugins" / ".notes-0.1.0"));
+        expect(os::fs::read(root / "project" / ".mstudio" / "plugins" / "installed.json").value_or("").contains(R"("name":"notes")"));
         // The same bundle again is refused while it is installed, unless it replaces it.
         expect(invoke({"mstudio", "install", os::fs::utf8(root / "notes.bundle"), "--dir", project}).code != 0);
         expect(eq(invoke({"mstudio", "install", os::fs::utf8(root / "notes.bundle"), "--dir", project, "--replace"}).code, 0));
+        // The next version takes its place, and the one before is put back; both are the person's to run.
+        const fs::path manifest = root / "notes" / "notes.app.xdef.ts";
+        std::string next = os::fs::read(manifest).value_or("");
+        next.replace(next.find("0.1.0"), 5, "0.2.0");
+        (void)os::fs::write(manifest, next);
+        expect(eq(invoke({"mstudio", "pack", "--dir", os::fs::utf8(root / "notes"), "--out", os::fs::utf8(root / "next.bundle"), "--key", key}).code, 0));
+        const Value newer = answer_of(invoke({"mstudio", "install", os::fs::utf8(root / "next.bundle"), "--dir", project}).out);
+        expect(newer.get("version") && newer.get("version")->as_string() == "0.2.0" && newer.get("before")->as_string() == "0.1.0") << newer.json();
+        const Value was = answer_of(invoke({"mstudio", "plugin", "back", "notes", "--dir", project}).out);
+        expect(was.get("version") && was.get("version")->as_string() == "0.1.0" && was.get("agreed")->as_bool()) << was.json();
         // Another publisher asked: refused before anything is unpacked.
         const Ran other = invoke({"mstudio", "install", os::fs::utf8(root / "notes.bundle"), "--dir", project, "--replace", "--publisher", std::string(64, 'a')});
         expect(other.code != 0 && (other.out + other.err).contains("not by the publisher asked")) << other.out << other.err;
@@ -97,7 +107,7 @@ static UTest cases{"mstudio.bundle", [] {
         expect(eq(invoke({"mstudio", "pack", "--dir", os::fs::utf8(root / "broken"), "--out", os::fs::utf8(root / "broken.bundle"), "--key", key}).code, 0));
         const Ran failed = invoke({"mstudio", "install", os::fs::utf8(root / "broken.bundle"), "--dir", project});
         expect(failed.code != 0 && !fs::exists(root / "project" / ".mstudio" / "plugins" / "broken")) << failed.out << failed.err;
-        expect(!os::fs::read(root / "project" / ".mstudio" / "installed.json").value_or("").contains("broken"));
+        expect(!os::fs::read(root / "project" / ".mstudio" / "plugins" / "installed.json").value_or("").contains("broken"));
         fs::remove_all(root);
     };
 
@@ -136,7 +146,7 @@ static UTest cases{"mstudio.bundle", [] {
         fs::remove_all(root);
         fs::create_directories(root / "project" / ".mstudio" / "plugins");
         fs::create_directories(root / "victim");
-        mstudio::user_agreements_at(root / "user" / "agreed-plugins.json");
+        workbench::user_agreements_at(root / "user" / "agreed-plugins.json");
         (void)os::fs::write(root / "project" / "keep.txt", "mine");
         (void)os::fs::write(root / "victim" / "keep.txt", "mine too");
         expect(fatal(eq(invoke({"mstudio", "plugin", "new", "notes", "--role", "view", "--dir", os::fs::utf8(root / "notes")}).code, 0)));
@@ -147,12 +157,12 @@ static UTest cases{"mstudio.bundle", [] {
         expect(fatal(key.has_value()));
         const std::string absolute = os::fs::generic_utf8(root / "victim");
         for (const auto& [name, version] : std::vector<std::pair<std::string, std::string>>{{"../..", "0.1.0"}, {absolute, "0.1.0"}, {"notes", "/../../.."}, {"other", "0.1.0"}}) {
-            (void)os::fs::write(root / "claim.bundle", mlibs::delivery::write_bundle({.kind = "plugin", .name = name, .version = version, .files = *files, .publisher = {}}, *key));
+            (void)os::fs::write(root / "claim.bundle", mlibs::delivery::write_bundle({.kind = "app", .name = name, .version = version, .files = *files, .publisher = {}}, *key));
             const Ran ran = invoke({"mstudio", "install", os::fs::utf8(root / "claim.bundle"), "--dir", os::fs::utf8(root / "project"), "--replace"});
             expect(ran.code != 0) << name << version << ran.out;
             expect(os::fs::read(root / "project" / "keep.txt").value_or("") == "mine" && os::fs::read(root / "victim" / "keep.txt").value_or("") == "mine too") << name << version << ran.err;
         }
-        expect(!fs::exists(root / "project" / ".mstudio" / "installed.json") && !fs::exists(root / "user" / "agreed-plugins.json"));
+        expect(!fs::exists(root / "project" / ".mstudio" / "plugins" / "installed.json") && !fs::exists(root / "user" / "agreed-plugins.json"));
         fs::remove_all(root);
     };
 }};

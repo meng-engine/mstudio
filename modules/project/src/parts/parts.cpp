@@ -6,6 +6,8 @@ import mstudio.part;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 struct PartsDomain final : Plugin {

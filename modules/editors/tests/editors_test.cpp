@@ -143,7 +143,7 @@ struct Modules final : agent::DesignSubject, agent::Sources {
 };
 
 struct Desk {
-    mstudio::PluginHost plugins;
+    workbench::PluginHost plugins{mstudio::host_options()};
     agent::cts::Poster poster;
     agent::Subject* domain = &poster;
     // The poster is one picture: its preview names no document ("").
@@ -1221,9 +1221,9 @@ static UTest cases{"mstudio.editors", [] {
         const auto at = std::filesystem::path(temp_dir()) / "plugins" / "helper.count";
         std::filesystem::create_directories(at);
         const auto put = [&](std::string_view name, std::string_view text) { expect(fatal(mcpplibs::os::fs::write_atomic(at / name, text).has_value())); };
-        put("helper.count.plugin.xdef.json", R"({"$format":"plugin@1","plugin":{"name":"helper.count","summary":"Counts what it is asked","version":"0.1.0","role":"service","tier":"script","entry":"main.ts","catalogs":["count.ops.xdef.json"],"effects":["read"],"author":"agent:helper"}})");
+        put("helper.count.app.xdef.json", R"({"$format":"app@1","app":{"name":"helper.count","summary":"Counts what it is asked","version":"0.1.0","entry":"main.ts","catalogs":["count.ops.xdef.json"],"effects":["read"],"author":"agent:helper"}})");
         put("count.ops.xdef.json", R"({"$format":"ops@2","ops":{"product":"count","doc":"Counts","operations":[{"name":"count.up","effect":"read","summary":"One more","result":"json"}]}})");
-        put("main.ts", R"(import { operation } from "mstudio/plugin"; let count = 0; operation("count.up", () => ({ count: ++count }));)");
+        put("main.ts", R"(import { operation } from "omui/app"; let count = 0; operation("count.up", () => ({ count: ++count }));)");
         expect(fatal(desk.workbench.plugins().discover(at.parent_path()).empty()));
         expect(desk.studio->ask(R"({"op":"workbench.area.switch","area":"outline","editor":"plugins"})").done);
         const auto look = [&] {
@@ -1237,14 +1237,14 @@ static UTest cases{"mstudio.editors", [] {
         expect(runtime.perform(desk.node(row + ".enable"), "activate", {}));
         look();
         expect(fatal(runtime.valid(desk.node(row + ".agree")))) << "asked first";
-        expect(desk.workbench.plugins().find("helper.count")->state == mstudio::PluginState::found) << "and not started";
+        expect(desk.workbench.plugins().find("helper.count")->state == workbench::PluginState::found) << "and not started";
         expect(runtime.perform(desk.node(row + ".agree"), "activate", {}));
         look();
-        expect(desk.workbench.plugins().find("helper.count")->state == mstudio::PluginState::active) << desk.workbench.plugins().find("helper.count")->why;
+        expect(desk.workbench.plugins().find("helper.count")->state == workbench::PluginState::active) << desk.workbench.plugins().find("helper.count")->why;
         expect(runtime.valid(desk.node(row + ".disable")) && !runtime.valid(desk.node(row + ".agree")));
         expect(runtime.perform(desk.node(row + ".disable"), "activate", {}));
         look();
-        expect(desk.workbench.plugins().find("helper.count")->state == mstudio::PluginState::found);
+        expect(desk.workbench.plugins().find("helper.count")->state == workbench::PluginState::found);
     };
 
     test("shared with other machines (CO1): an invitation joins, a participant edits and is seen here with its link; each takes back its own; through a relay alike") = [] {
@@ -1533,7 +1533,7 @@ static UTest cases{"mstudio.editors", [] {
         expect(fatal(png.has_value()));
         (void)mcpplibs::os::fs::write_atomic(project / "art" / "badge.png", std::string_view(reinterpret_cast<const char*>(png->data()), png->size()));
         mstudio::assets::Assets kept(project);
-        mstudio::PluginHost plugins;
+        workbench::PluginHost plugins{mstudio::host_options()};
         mstudio::Workbench workbench{editors::first_layout({}), plugins};
         editors::add_editors(workbench);
         agent::cts::Poster poster;

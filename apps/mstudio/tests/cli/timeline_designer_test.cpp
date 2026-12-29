@@ -28,7 +28,7 @@ namespace {
 std::filesystem::path plugin_source_of() {
     const std::filesystem::path repository = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path().parent_path().parent_path();
     for (const std::filesystem::path& package : {repository, repository / "modules"})
-        if (std::filesystem::exists(package / "modules" / "plugins" / "animation" / "animation.timeline.plugin.xdef.ts")) return package / "modules" / "plugins" / "animation";
+        if (std::filesystem::exists(package / "modules" / "plugins" / "animation" / "animation.timeline.app.xdef.ts")) return package / "modules" / "plugins" / "animation";
     return repository / "modules" / "plugins" / "animation";
 }
 const std::filesystem::path plugin_source = plugin_source_of();
@@ -88,16 +88,16 @@ struct Project {
 };
 
 // hanim's documents as the designer requires them (`hanim.documents`): here the timelines alone, lent by the window.
-struct Lent final : mstudio::Plugin {
+struct Lent final : workbench::Plugin {
     agent::Subject* subject = nullptr;
     std::vector<agent::Subject*> subjects() override { return {subject}; }
 };
-mstudio::Manifest documents_manifest() {
-    mstudio::Manifest manifest;
+workbench::Manifest documents_manifest() {
+    workbench::Manifest manifest;
     manifest.name = "hanim.documents";
     manifest.version = {0, 1, 0};
-    manifest.role = mstudio::Role::domain;
-    manifest.tier = mstudio::Tier::builtin;
+    manifest.role = workbench::Role::domain;
+    manifest.tier = workbench::Tier::builtin;
     manifest.design = std::string(agent::design_protocol);
     manifest.effects = {"read", "reversible"};
     return manifest;
@@ -106,14 +106,14 @@ mstudio::Manifest documents_manifest() {
 // The workbench's window over the project: hanim's timelines designed, the designer in an area showing `promo` at 1 s.
 struct Window {
     std::vector<agent::Subject*> held;
-    mstudio::PluginHost host{{.workbench_major = mstudio::workbench_major,
-                              .request = [this](const mstudio::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
+    workbench::PluginHost host{{.gives = {"studio@1"},
+                              .request = [this](const workbench::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
                               .limits = {},
                               .told = {},
                               .author_cap = {}}};
     hanim::timeline::tool::Timelines timelines;
     std::unique_ptr<mstudio::Workbench> workbench;
-    std::unique_ptr<mstudio::PluginDesign> design;
+    std::unique_ptr<workbench::PluginDesign> design;
     std::unique_ptr<editors::Studio> studio;
     std::shared_ptr<meng::agent::control::Levels> levels = std::make_shared<meng::agent::control::Levels>();
     omui::Headless headless{[] {
@@ -124,14 +124,14 @@ struct Window {
 
     // `designer`: the layout's one area is the designer showing `promo` (else an outline: nothing opens a timeline).
     explicit Window(const Project& project, bool designer = true) : timelines(project.root) {
-        host.add_builtin(documents_manifest(), [this](const mstudio::Manifest&) {
+        host.add_builtin(documents_manifest(), [this](const workbench::Manifest&) {
             auto made = std::make_unique<Lent>();
             made->subject = &timelines;
             return made;
         });
         expect(fatal(host.enable("hanim.documents").has_value()));
         const auto name = host.discover_plugin(project.plugin);
-        expect(fatal(name.has_value())) << (name ? "" : mstudio::to_text(name.error()));
+        expect(fatal(name.has_value())) << (name ? "" : workbench::to_text(name.error()));
         mstudio::Layout layout;
         mstudio::LayoutNode area;
         area.kind = mstudio::LayoutNode::Kind::area;
@@ -142,8 +142,8 @@ struct Window {
         workbench = std::make_unique<mstudio::Workbench>(std::move(layout), host);
         editors::add_editors(*workbench);
         (void)host.enable(*name);
-        if (designer) expect(fatal(host.find(*name)->state == mstudio::PluginState::active)) << "an area that opens a timeline activates it once it is enabled";
-        design = std::make_unique<mstudio::PluginDesign>(host, *name);
+        if (designer) expect(fatal(host.find(*name)->state == workbench::PluginState::active)) << "an area that opens a timeline activates it once it is enabled";
+        design = std::make_unique<workbench::PluginDesign>(host, *name);
         held = {workbench.get()};
         std::ranges::copy(host.subjects(), std::back_inserter(held));  // the timelines among them, through the lent plugin
         studio = std::make_unique<editors::Studio>(*workbench, std::vector<agent::Subject*>{&timelines});
@@ -153,7 +153,7 @@ struct Window {
     }
     ~Window() { editors::detach(*studio, headless.runtime()); }
 
-    std::string answered(const mstudio::Manifest& plugin, std::string_view request) {
+    std::string answered(const workbench::Manifest& plugin, std::string_view request) {
         const auto author = plugin.author.empty() ? std::nullopt : openas::parse(plugin.author);
         agent::SubjectSession session(held, {.actor = author.value_or(openas::Actor{openas::Kind::program, plugin.name, {}})});
         const Reply reply = ask(session, request);
@@ -259,13 +259,13 @@ static UTest cases{"mstudio.timeline_designer", [] {
         const auto served = [&] {
             return std::ranges::any_of(window.headless.runtime().subjects(), [](const agent::Subject* subject) { return subject->name() == "animation.timeline"; });
         };
-        expect(window.host.find("animation.timeline")->state == mstudio::PluginState::enabled) << "nothing opens a timeline here";
+        expect(window.host.find("animation.timeline")->state == workbench::PluginState::enabled) << "nothing opens a timeline here";
         expect(!served());
         auto& books = window.headless.runtime().kernel_books();
         expect(fatal(static_cast<bool>(books.wake))) << "the window gives its agents' sessions what wakes a plugin";
         const auto brought = books.wake("animation.timeline.clips");
         expect(brought.size() == 1u && brought.front()->name() == "animation.timeline");
-        expect(window.host.find("animation.timeline")->state == mstudio::PluginState::active);
+        expect(window.host.find("animation.timeline")->state == workbench::PluginState::active);
         expect(served()) << "its subject is the window's agents' from now on";
         expect(books.wake("nothing.here.at.all").empty()) << "an operation no plugin declares brings nothing";
     };

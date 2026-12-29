@@ -18,7 +18,7 @@ People and agents design one project together, an application, an animation, a f
 | 工程是同一种布局里的代码与数据，不论做什么，都由一条命令制成 | 预览 | [project_test](apps/mstudio/tests/cli/project_test.cpp)、[One Dot](examples/one-dot) |
 | 人与多个 Agent 同时工作：每个动作在做的时候可见，经过判定，由作者撤回 | 预览 | [workbench_test](tests/workbench_test.cpp)、[acceptance_test](apps/mstudio/tests/cli/acceptance_test.cpp) |
 | 工作成为影片：由记录重新播放，尺寸、主题与语言任选 | 预览 | [work-films](docs/work-films.md) |
-| 每个编辑器都是插件：内建、脚本或独立进程，受声明的效果与预算约束 | 预览 | [plugins](modules/plugins/README.md)、[service_test](tests/service_test.cpp) |
+| 每个编辑器都是插件：内建、脚本或独立进程，受声明的效果与预算约束 | 预览 | [plugins](modules/plugins/README.md)、[workbench](https://github.com/meng-engine/workbench) |
 
 ## 开始
 
@@ -41,4 +41,4 @@ mstudio agent call hello '{"op":"subjects"}' --actor agent:ada    # Agent 用自
 
 ## 状态
 
-预览；网页版与零件为实验（[docs/status.md](docs/status.md)）。第 5 层，依赖 [magent](https://github.com/meng-engine/magent)、[mrender](https://github.com/meng-engine/mrender)、[hanim](https://github.com/Sunrisepeak/hanim)、[omui](https://github.com/meng-engine/omui) 与 [meng](https://github.com/meng-engine/meng)。Agent 面与命令见[操作目录](apps/mstudio/mstudio.ops.xdef.ts)。Apache-2.0。
+预览；网页版与零件为实验（[docs/status.md](docs/status.md)）。第 5 层，依赖 [magent](https://github.com/meng-engine/magent)、[workbench](https://github.com/meng-engine/workbench)、[mrender](https://github.com/meng-engine/mrender)、[hanim](https://github.com/Sunrisepeak/hanim)、[omui](https://github.com/meng-engine/omui) 与 [meng](https://github.com/meng-engine/meng)。Agent 面与命令见[操作目录](apps/mstudio/mstudio.ops.xdef.ts)。Apache-2.0。

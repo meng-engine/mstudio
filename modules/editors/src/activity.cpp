@@ -11,6 +11,8 @@ import mlibs.quote;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 omui::Element said(std::string what, std::string id, std::string style = "caption") {

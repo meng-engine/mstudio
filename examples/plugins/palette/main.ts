@@ -1,4 +1,4 @@
-import { design, operation, request, state } from "mstudio/plugin";
+import { design, operation, request, state } from "omui/app";
 
 type Colour = { name: string; value: string };
 let colours: Colour[] = [

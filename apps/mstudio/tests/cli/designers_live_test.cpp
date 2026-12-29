@@ -79,8 +79,8 @@ static UTest cases{"mstudio.designers", [] {
         headless.mount("main", editors::window(project.studio()));
         headless.settle();
 
-        std::vector<std::pair<std::string, mstudio::EditorContribution>> held;
-        for (const mstudio::PluginEntry* entry : project.plugins().plugins())
+        std::vector<std::pair<std::string, workbench::EditorPlace>> held;
+        for (const workbench::PluginEntry* entry : project.plugins().plugins())
             if (!entry->builtin)
                 for (const auto& editor : entry->manifest.editors) held.emplace_back(entry->manifest.name, editor);
         expect(held.size() >= 7u) << held.size() << " designers\n" << told;
@@ -89,7 +89,7 @@ static UTest cases{"mstudio.designers", [] {
             expect(fatal(shown.done)) << name << ": " << shown.text;
             expect(project.plugins().activate(name).has_value()) << name;
             headless.settle();
-            mstudio::PluginDesign design(project.plugins(), name);
+            workbench::PluginDesign design(project.plugins(), name);
             agent::SubjectSession helper({&design}, {.actor = {openas::Kind::agent, "helper", {}}});
             const fs::path file = project.plugins().find(name)->directory / mcpplibs::os::fs::from_utf8(editor.view);
             const std::string view = mcpplibs::os::fs::read(file).value_or("");

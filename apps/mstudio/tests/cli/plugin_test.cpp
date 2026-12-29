@@ -60,7 +60,7 @@ static UTest cases{"mstudio.plugin", [] {
         const auto directory = scratch("notes");
         const Ran made = invoke({"mstudio", "plugin", "new", "notes", "--role", "domain", "--dir", mcpplibs::os::fs::utf8(directory), "--author", "agent:helper"});
         expect(eq(made.code, 0)) << made.err;
-        expect(made.out.contains("notes.plugin.xdef.ts") && made.out.contains("main.ts") && made.out.contains("notes.cases.xdef.ts") &&
+        expect(made.out.contains("notes.app.xdef.ts") && made.out.contains("main.ts") && made.out.contains("notes.cases.xdef.ts") &&
                made.out.contains("ui/notes.view.xdef.ts") && made.out.contains("mstudio plugin check"))
             << made.out;
         const Ran checked = invoke({"mstudio", "plugin", "check", mcpplibs::os::fs::utf8(directory)});
@@ -112,7 +112,7 @@ static UTest cases{"mstudio.plugin", [] {
             expect(listed.contains(R"({"key":"kept","text":"across"})") && !listed.contains("gone")) << listed;
             // Its files as a design: the agent's edit put in by a reload (its state kept), and the agent its author.
             const std::string sources = asked(*connection, R"({"op":"plugin.sources"})");
-            expect(sources.contains(R"("path":"served.plugin.xdef.ts")") && sources.contains(R"("kind":"view")")) << sources;
+            expect(sources.contains(R"("path":"served.app.xdef.ts")") && sources.contains(R"("kind":"view")")) << sources;
             const std::string edited = asked(*connection, std::format(R"({{"op":"plugin.edit","path":"served.cases.xdef.ts","text":{}}})",
                                                                       meng::agent::json_text(mcpplibs::os::fs::read(directory / "served.cases.xdef.ts").value_or("") + "// by an agent\n")));
             expect(edited.contains(R"("exitCode":0)") && edited.contains(R"("author":"agent")")) << edited;

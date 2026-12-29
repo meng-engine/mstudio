@@ -13,6 +13,8 @@ import omui.view;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 using omui::Point;

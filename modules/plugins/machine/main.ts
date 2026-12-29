@@ -4,7 +4,7 @@
 // own request. It keeps one setting, the compound state it shows (`scope`: the path of its names, empty for the top).
 // It writes no file itself: every change is one request of the subject's (`<subject>.edit` for several as one), and the
 // answer's `undo` is what the subject says takes it back.
-import { operation, request, state } from "mstudio/plugin";
+import { operation, request, state } from "omui/app";
 
 let scope = "";
 

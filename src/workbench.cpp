@@ -14,6 +14,8 @@ import mcpplibs.os;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 // A plugin's usage as JSON: what `workbench.plugin.list` and `describe` give.
 std::string usage_json(const PluginUsage& usage) {
@@ -556,7 +558,7 @@ constexpr std::array<OwnSetting, 5> own_settings{{
     {"participants.pace", "number", "1", "How fast it is shown: 2 twice as fast, 0.5 half; what is done is done at once whatever this says", {}},
     {"participants.acts", "json", "{}", "How each kind of act is shown, over the theme's, the plugins' and the project's: a table of acts (`acts`), its `travel` with the trail", {}},
     {"window.appearance", "choice", R"("system")", "How the window looks: light, dark, or as the system is", appearance_words},
-    {"window.bar", "text", R"("")", "Which bar is over the window: the plugin whose it is (`contributes.bar`), by its name; none named, the program's own", {}},
+    {"window.bar", "text", R"("")", "Which bar is over the window: the plugin whose it is (`places.studio.bar`), by its name; none named, the program's own", {}},
 }};
 
 // What is a person's to decide (D-455): asked of them, taken from their own hand or from an approval.
@@ -586,7 +588,7 @@ bool persons_yes(const meng::agent::Request& request, meng::agent::Answer& answe
     }
     const auto given = request["approval"].integer();
     const std::string who = openas::format(request.actor);
-    if (rule.approvals->admits(given && *given > 0 ? std::optional<std::uint64_t>(static_cast<std::uint64_t>(*given)) : std::nullopt, who, request.op, request.through, yes.about))
+    if (rule.approvals->admits(given && *given > 0 ? std::optional<std::uint64_t>(static_cast<std::uint64_t>(*given)) : std::nullopt, who, request.op, request.through, yes.about, request.document->root().dump()))
         return true;
     const std::uint64_t waits = rule.approvals->ask({.id = 0, .subject = "workbench", .operation = request.op, .request = request.document->root().dump(), .actor = request.actor,
                                                      .effect = openas::Effect::reversible, .basis = yes.why, .state = {}, .scope = {}, .by = {}, .through = {},
@@ -632,8 +634,10 @@ struct Workbench::Impl {
     }
     void open_kinds(std::string_view editor, const std::vector<EditorType>& types) {
         for (const EditorType& type : types)
-            if (type.id == editor)
+            if (type.id == editor) {
                 for (const std::string& kind : type.opens) (void)plugins->opened(kind);
+                if (type.opens.empty() && !type.plugin.empty()) (void)plugins->activate(type.plugin);    // a card: shown, it runs
+            }
     }
     // How much of the area it opens beside an editor takes (EditorType::share).
     [[nodiscard]] double share_of(std::string_view editor) const {
@@ -651,7 +655,7 @@ struct Workbench::Impl {
         std::vector<EditorType> out = builtin;
         for (const PluginEntry* entry : plugins->plugins()) {
             if (entry->state != PluginState::enabled && entry->state != PluginState::active) continue;
-            for (const EditorContribution& editor : entry->manifest.editors)
+            for (const EditorPlace& editor : editors_of(entry->manifest))
                 if (std::ranges::none_of(out, [&](const EditorType& known) { return known.id == editor.id; }))
                     out.push_back({.id = editor.id, .opens = editor.opens, .plugin = entry->manifest.name, .layout = editor.layout});
         }
@@ -771,16 +775,7 @@ void Workbench::govern(Governance governance) {
     impl_->governance = std::move(governance);
     // A plugin does no more than its author may: an agent's level bounds what the plugins it wrote run without asking
     // (observe: reading; propose and edit: reversible changes; open: everything declared); a person's, everything.
-    impl_->plugins->bound_authors([levels = impl_->governance.levels](const openas::Actor& author) {
-        if (author.kind == openas::Kind::person || !levels) return openas::Cap{openas::Effect::external};
-        switch (levels->of(author)) {
-            case meng::agent::control::Level::observe: return openas::Cap{openas::Effect::read};
-            case meng::agent::control::Level::propose:
-            case meng::agent::control::Level::edit: return openas::Cap{openas::Effect::reversible};
-            case meng::agent::control::Level::open: return openas::Cap{openas::Effect::external};
-        }
-        return openas::Cap{openas::Effect::read};
-    });
+    impl_->plugins->bound_authors(cap_by(impl_->governance.levels));
 }
 const Governance& Workbench::governance() const noexcept { return impl_->governance; }
 
@@ -1351,7 +1346,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
                                    openas::exit_code::failed);
             const std::string undo = std::format(R"({{"op":"workbench.policy.set","level":"{}"{}}})", control::level_name(before),
                                                  agent.empty() ? std::string() : std::format(",\"agent\":{}", json_text(agent)));
-            mlibs::log::log(mlibs::log::Level::info, "studio.policy",
+            mlibs::log::log(mlibs::log::Level::info, "workbench.policy",
                             std::format("{} set {} to {} (was {})", openas::format(request.actor), agent.empty() ? std::string("every agent") : agent, control::level_name(*level),
                                         control::level_name(before)),
                             std::source_location::current());
@@ -1390,7 +1385,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
                                    openas::exit_code::failed);
             const std::uint64_t number = rule.access->give(*grant);
             const std::string undo = std::format(R"({{"op":"workbench.revoke","grant":{}}})", number);
-            mlibs::log::log(mlibs::log::Level::info, "studio.policy", std::format("{} gave grant {}: {}", openas::format(request.actor), number, openas::format(*grant)),
+            mlibs::log::log(mlibs::log::Level::info, "workbench.policy", std::format("{} gave grant {}: {}", openas::format(request.actor), number, openas::format(*grant)),
                             std::source_location::current());
             answer.changed(std::format("grants/{}", number), "grant", "insert", json_text(openas::format(*grant)));
             answer.undo(undo);
@@ -1410,7 +1405,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
                                    openas::exit_code::failed);
             (void)rule.access->revoke(static_cast<std::uint64_t>(*number));
             const std::string undo = std::format(R"({{"op":"workbench.grant","grant":{}}})", json_text(openas::format(found->grant)));
-            mlibs::log::log(mlibs::log::Level::info, "studio.policy", std::format("{} took back grant {}", openas::format(request.actor), *number), std::source_location::current());
+            mlibs::log::log(mlibs::log::Level::info, "workbench.policy", std::format("{} took back grant {}", openas::format(request.actor), *number), std::source_location::current());
             answer.changed(std::format("grants/{}", *number), "grant", "remove");
             answer.undo(undo);
             answer.data(std::format(R"({{"revoked":{},"undo":{}}})", *number, undo));
@@ -1421,7 +1416,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
             // Everything given to agents taken back at once: every agent at observe (its own level too), grants, standing
             // approvals, claims, transactions under way. A person raises the level again; the stop has no undo.
             const std::string by = openas::format(request.actor);
-            mlibs::log::log(mlibs::log::Level::warning, "studio.policy", std::format("{} stopped every agent", by), std::source_location::current());
+            mlibs::log::log(mlibs::log::Level::warning, "workbench.policy", std::format("{} stopped every agent", by), std::source_location::current());
             rule.levels->level = control::Level::observe;
             rule.levels->agents.clear();
             rule.access->set_policy(control::policy_of(control::Level::observe, rule.levels->merges));
@@ -1525,7 +1520,7 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
         if (operation == "workbench.plugin.describe") {
             const Manifest& manifest = entry->manifest;
             std::string editors;
-            for (const EditorContribution& editor : manifest.editors) editors += std::format("{}{{\"id\":{},\"opens\":{}}}", editors.empty() ? "" : ",", json_text(editor.id), strings_json(editor.opens));
+            for (const EditorPlace& editor : manifest.editors) editors += std::format("{}{{\"id\":{},\"opens\":{}}}", editors.empty() ? "" : ",", json_text(editor.id), strings_json(editor.opens));
             // What else it brings, each where it has some.
             std::string brings;
             const auto listed = [&brings](std::string_view member, const auto& from, auto&& written) {
@@ -1533,18 +1528,17 @@ void Workbench::operate(std::string_view operation, const meng::agent::Request& 
                 for (const auto& each : from) out += (out.empty() ? "" : ",") + written(each);
                 if (!out.empty()) brings += std::format(",\"{}\":[{}]", member, out);
             };
-            listed("panels", manifest.panels, [](const PanelContribution& panel) { return std::format(R"({{"id":{},"place":{}}})", json_text(panel.id), json_text(panel.place)); });
-            listed("cards", manifest.cards, [](const CardContribution& card) { return json_text(card.id); });
-            listed("widgets", manifest.widgets, [](const WidgetContribution& widget) { return json_text(widget.type); });
+            listed("cards", manifest.cards, [](const CardPlace& card) { return json_text(card.id); });
+            listed("widgets", manifest.widgets, [](const WidgetPlace& widget) { return json_text(widget.type); });
             if (!manifest.bar.empty()) brings += std::format(R"(,"bar":{})", json_text(manifest.bar));
             listed("settings", manifest.settings, [](const Setting& setting) { return std::format(R"({{"name":{},"type":{},"default":{}}})", json_text(setting.name), json_text(setting.type), setting.value.empty() ? "null" : setting.value); });
             listed("importers", manifest.importers, [](const std::string& format) { return json_text(format); });
             listed("exporters", manifest.exporters, [](const std::string& format) { return json_text(format); });
             listed("languages", manifest.messages, [](const auto& words) { return json_text(words.first); });
             listed("requires", manifest.requirements, [](const Requirement& needed) { return json_text(std::format("{}@{}", needed.name, needed.range)); });
-            answer.data(std::format(R"({{"name":{},"summary":{},"version":{},"role":{},"tier":{},"base":{},"design":{},"state":{},"author":{},"effects":{},"editors":[{}],"kinds":{},"operations":{}{},"code":"{:016x}","usage":{},"why":{},"service":{}}})",
+            answer.data(std::format(R"({{"name":{},"summary":{},"version":{},"role":{},"tier":{},"places_of":{},"design":{},"state":{},"author":{},"effects":{},"editors":[{}],"kinds":{},"operations":{}{},"code":"{:016x}","usage":{},"why":{},"service":{}}})",
                                     json_text(manifest.name), json_text(manifest.summary), json_text(version_text(manifest.version)), json_text(role_name(manifest.role)),
-                                    json_text(tier_name(manifest.tier)), json_text(manifest.base), json_text(manifest.design), json_text(state_name(entry->state)), json_text(entry->author()),
+                                    json_text(tier_name(manifest.tier)), strings_json(manifest.interfaces), json_text(manifest.design), json_text(state_name(entry->state)), json_text(entry->author()),
                                     strings_json(manifest.effects), editors, strings_json(manifest.kinds), strings_json(manifest.operations), brings, entry->code,
                                     usage_json(entry->usage), entry->why.empty() ? std::string("null") : json_text(entry->why), service_json(entry->service)));
             return answer.result();

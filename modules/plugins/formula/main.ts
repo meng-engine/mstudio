@@ -3,7 +3,7 @@
 // property `shape/formula/latex`, a term's own LaTeX its property `latex`), and writes through the properties' own
 // writes: a term's LaTeX in place, or the object's whole source. A derivation is laid out with the domain's inserts: an object a step, and the program's morphs. Each answer's
 // `undo` is the requests that take the change back. It keeps no state.
-import { operation, request } from "mstudio/plugin";
+import { operation, request } from "omui/app";
 
 type Asked = Record<string, unknown>;
 type Property = { name: string; type: string; value: unknown; write?: Asked | string };

@@ -7,6 +7,8 @@ import mstudio.assets;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 struct AssetsPlugin final : Plugin {

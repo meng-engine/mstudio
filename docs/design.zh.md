@@ -27,7 +27,7 @@ Meng Studio 把两者放在一处。作品就是工程的源码；画布上的�
 | 契约 | 保证什么 | 在哪里 |
 |---|---|---|
 | 设计服务 `meng.agent.design@1` | 一个领域回答什么，才能被任何编辑器和任何 Agent 编辑 | [magent](https://github.com/meng-engine/magent) |
-| 插件 `plugin@1` | 角色（领域、视图、服务）、档位（内建、脚本、进程）、操作、效果与预算 | `src/` |
+| 插件 | 许多应用（`app@1`）中的一个：领域、视图或服务；内建、脚本或进程；它的操作、效果与预算 | [workbench](https://github.com/meng-engine/workbench) |
 | 布局 `workbench@1` | 打开了哪些区域、在哪里、看什么 | `src/` |
 | 用例 `cases@1` | 插件必须做到什么，由套件运行 | `modules/plugin/cts` |
 | 记录 `requests@1` | 一次工作，足以逐字节地重放 | magent、[work-films.md](work-films.md) |

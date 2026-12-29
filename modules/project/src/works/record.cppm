@@ -39,7 +39,7 @@ std::vector<Found> found_in(const fs::path& project) {
         for (fs::directory_iterator entry(directory, error), end; !error && entry != end; entry.increment(error))
             if (std::error_code other; entry->is_regular_file(other)) take(entry->path(), utf8(entry->path().filename()));
     };
-    files(project / ".mstudio" / "work", [&](const fs::path& file, const std::string& name) {
+    files(records_of(project) / "work", [&](const fs::path& file, const std::string& name) {
         if (name.ends_with(record_suffix)) records.push_back({name.substr(0, name.size() - record_suffix.size()), file, true});
     });
     for (const fs::path& directory : {project, project / "boards"})

@@ -8,6 +8,8 @@ import openas;
 
 namespace mstudio {
 
+using namespace workbench;
+
 using meng::agent::json_text;
 
 namespace {

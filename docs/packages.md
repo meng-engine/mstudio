@@ -4,7 +4,7 @@ The core is in `src/`, the packages in `modules/`, the programs in `apps/`, this
 
 | Package | Label | What it is |
 |---|---|---|
-| `mstudio` (the root's [src](../src)) | preview | The core, without omui: plugins' manifests (`plugin@1`), the workbench's layout (`workbench@1`) and a plugin's cases (`cases@1`), declared with `mstudio/define`; a new plugin's template; the plugin host, the workbench and its catalog as the design's slices arrive ([in depth](workbench.md)) |
+| `mstudio` (the root's [src](../src)) | preview | The core, without the toolkit: the workbench's layout (`workbench@1`, declared with `mstudio/define`), the workbench and its catalog, the participants and the policy, over [workbench](https://github.com/meng-engine/workbench)'s plugins ([in depth](workbench.md)) |
 | [mstudio.plugin.cts](../modules/plugin/cts) | preview | The plugin suite: manifest, decided operations, commands headless, undo byte for byte, views' explicit ids, budget, state across a reload, the author's level, the plugin's cases, a domain's design; `mstudio plugin check` runs it |
 | [mstudio.assets](../modules/assets) | preview | A project's assets: `asset@1` descriptions, a content-addressed store beside the history, image and font importers that replay to the same bytes, the asset browser |
 | [mstudio.vector](../modules/vector) | preview | The vector operations: the subject `vector` makes shapes and pen paths, reads and edits anchors and handles, and combines, offsets and transforms paths, as SVG path data over mlibs.geom; the vector tools (the plugin `vector.tools`) write what it answers through a domain's property of type `path` |

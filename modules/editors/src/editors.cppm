@@ -5,7 +5,7 @@
 // person does here is a request on record that an agent could have sent (one write path, D-343). The window lays
 // the workbench's layout out: splits as rows and columns, tab groups with their tabs, each area its editor's view.
 //
-//     mstudio::PluginHost plugins;
+//     workbench::PluginHost plugins;
 //     mstudio::Workbench workbench(mstudio::editors::first_layout({.document = "bounce"}), plugins);
 //     mstudio::editors::add_editors(workbench);
 //     mstudio::editors::Studio studio(workbench, {&documents});      // a designed subject: hanim's documents
@@ -26,44 +26,6 @@ import mrender.raster;
 import openas;
 
 namespace mstudio::editors {
-
-// How others' work is shown in the window (shown.cpp): the theme's motions of acts with the tables laid over them, and
-// the presence layer turned to the person's settings. Only what differs from what it last laid is set.
-class ActsLayers {
-public:
-    void into(omui::Runtime* runtime, std::filesystem::path project);
-    // True when what it shows changed.
-    bool lay(Workbench& workbench);
-    // Whether nothing of the others is drawn: the layer as it is — turned by the person's setting, or by who films the
-    // window —, else, where there is none, the setting.
-    [[nodiscard]] bool off(const Workbench& workbench) const;
-    [[nodiscard]] const std::vector<std::string>& left_out() const noexcept { return left_out_; }
-
-private:
-    void lay_tables(Workbench& workbench);
-    void turn_layer(Workbench& workbench);
-
-    omui::Runtime* runtime_ = nullptr;
-    std::filesystem::path project_;
-    // The motions under the tables (the theme's own, by its name), those another put over them since, and the ones
-    // last set.
-    std::string name_;
-    std::map<std::string, omui::ActMotion, std::less<>> under_, over_, laid_;
-    omui::TravelStyle under_travel_, laid_travel_;
-    std::optional<omui::TravelStyle> over_travel_;
-    std::string tables_;  // the tables laid last, as one text
-    // A project's data module evaluated, by its file, until its text changes.
-    struct Read {
-        std::string source;
-        std::expected<std::string, std::string> json;
-    };
-    std::map<std::string, Read, std::less<>> read_;
-    std::vector<std::string> left_out_;
-    // The layer turned, and what to.
-    omui::NodeId node_{};
-    std::string shown_;
-    double pace_ = 1;
-};
 
 }  // namespace mstudio::editors
 
@@ -338,7 +300,7 @@ public:
     void unserve();
     [[nodiscard]] omui::Services* services() const noexcept;
     // How others' work is shown in the window `runtime` is (`attach` gives it, none once detached): over its theme's
-    // motions of acts each active plugin's (`contributes.acts`), then the project's (`data/*.acts.xdef.ts` under
+    // motions of acts each active plugin's (its manifest's `acts`), then the project's (`data/*.acts.xdef.ts` under
     // `project`), then the person's (`participants.acts`), and its presence layer turned to the person's
     // `participants.shown` and `participants.pace`; and the window looks as their `window.appearance` says. Read again
     // with everything else (`refresh`).
@@ -742,11 +704,9 @@ private:
 [[nodiscard]] std::string words(std::string_view key, const omui::Value& args = {});
 [[nodiscard]] omui::Source spoken(std::string key, std::vector<omui::TrArg> args = {});
 void load_words();
-// The words the workbench's plugins bring (`contributes.messages`, D-454), each below its plugin's name, given to omui's
+// The words the workbench's plugins bring (their manifests' `messages`, D-454), each below its plugin's name, given to omui's
 // languages: once, and again where a plugin reloaded says otherwise.
-void take_words(const PluginHost& plugins);
-// Which language is spoken and with which words: what is drawn with words in it is drawn again where this is another.
-[[nodiscard]] std::uint64_t words_state();
+void take_words(const workbench::PluginHost& plugins);
 // What a plugin's words call an editor of its (empty: nothing).
 [[nodiscard]] std::string plugin_editor_name(std::string_view editor);
 

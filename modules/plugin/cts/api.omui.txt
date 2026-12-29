@@ -1,20 +1,12 @@
 == mstudio.plugin.cts
-export import mlibs.cts;
 export import mstudio;
+export import workbench.cts;
 namespace mstudio::plugin::cts {
-  inline constexpr std::string_view contract = "mstudio.plugin@1";
-  struct Provided {
-    Manifest manifest;
-    std::function<std::unique_ptr<Plugin>(const std::filesystem::path& project)> make;
-  };
-  struct PluginProbe {
-    std::filesystem::path directory;
-    std::vector<Provided> provided;
-  };
-  [[nodiscard]] std::vector<std::string> capabilities(const std::filesystem::path& directory, const std::vector<Provided>& provided = {…});
-  void declare(const PluginProbe& probe, mlibs::cts::Against who = {…}, std::source_location at = std::source_location::current());
+  using workbench::cts::Provided;
+  using workbench::cts::case_ids;
+  using workbench::cts::passed;
+  using workbench::cts::report;
+  [[nodiscard]] workbench::cts::Room room();
+  void declare(const std::filesystem::path& directory, std::vector<Provided> provided = {…}, std::source_location at = std::source_location::current());
   [[nodiscard]] mlibs::cts::Tally check(const std::filesystem::path& directory, std::vector<Provided> provided = {…});
-  [[nodiscard]] std::string report(const mlibs::cts::Tally& tally, const std::filesystem::path& directory);
-  [[nodiscard]] bool passed(std::string_view report);
-  [[nodiscard]] std::vector<std::string> case_ids();
 }

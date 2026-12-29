@@ -27,7 +27,7 @@ Meng Studio puts both in one place. The work is the project's source; what is on
 | Contract | What it promises | Where it lives |
 |---|---|---|
 | Design service `meng.agent.design@1` | What a domain answers to be edited by any editor and any agent | [magent](https://github.com/meng-engine/magent) |
-| Plugin `plugin@1` | A role (domain, view, service), a tier (built in, script, a process), its operations, effects and budget | `src/` |
+| Plugin | An application (`app@1`) among others: a domain, a view or a service; built in, a script or a process; its operations, effects and budget | [workbench](https://github.com/meng-engine/workbench) |
 | Layout `workbench@1` | Which areas are open, where, on what | `src/` |
 | Cases `cases@1` | What a plugin must do, run by its suite | `modules/plugin/cts` |
 | Record `requests@1` | The work, enough to play it again to the same bytes | magent, [work-films.md](work-films.md) |

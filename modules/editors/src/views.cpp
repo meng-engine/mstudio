@@ -7,6 +7,8 @@ import mlibs.quote;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 bool holds(std::string_view node, std::string_view address) {
     return address.starts_with(node) && (address.size() == node.size() || address[node.size()] == '/' || address[node.size()] == '#');
 }

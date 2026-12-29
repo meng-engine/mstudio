@@ -25,7 +25,7 @@ namespace {
 std::filesystem::path plugin_source_of() {
     const std::filesystem::path repository = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path().parent_path().parent_path();
     for (const std::filesystem::path& package : {repository, repository / "modules"})
-        if (std::filesystem::exists(package / "modules" / "plugins" / "part" / "part.designer.plugin.xdef.ts")) return package / "modules" / "plugins" / "part";
+        if (std::filesystem::exists(package / "modules" / "plugins" / "part" / "part.designer.app.xdef.ts")) return package / "modules" / "plugins" / "part";
     return repository / "modules" / "plugins" / "part";
 }
 const std::filesystem::path plugin_source = plugin_source_of();
@@ -52,17 +52,17 @@ Reply ask(agent::Session& session, std::string_view line) {
 }
 std::string read(const std::filesystem::path& file) { return mcpplibs::os::fs::read(file).value_or(""); }
 
-struct Lent final : mstudio::Plugin {
+struct Lent final : workbench::Plugin {
     std::vector<agent::Subject*> lent;
     std::vector<agent::Subject*> subjects() override { return lent; }
 };
-mstudio::Manifest manifest_of(std::string name, mstudio::Role role) {
-    mstudio::Manifest manifest;
+workbench::Manifest manifest_of(std::string name, workbench::Role role) {
+    workbench::Manifest manifest;
     manifest.name = std::move(name);
     manifest.version = {0, 1, 0};
     manifest.role = role;
-    manifest.tier = mstudio::Tier::builtin;
-    if (role == mstudio::Role::domain) manifest.design = std::string(agent::design_protocol);
+    manifest.tier = workbench::Tier::builtin;
+    if (role == workbench::Role::domain) manifest.design = std::string(agent::design_protocol);
     manifest.effects = {"read", "reversible"};
     return manifest;
 }
@@ -87,8 +87,8 @@ struct Project {
 // The workbench's window over the project: the parts, the designer in an area showing the plate.
 struct Window {
     std::vector<agent::Subject*> held;
-    mstudio::PluginHost host{{.workbench_major = mstudio::workbench_major,
-                              .request = [this](const mstudio::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
+    workbench::PluginHost host{{.gives = {"studio@1"},
+                              .request = [this](const workbench::Manifest& plugin, std::string_view request) { return answered(plugin, request); },
                               .limits = {},
                               .told = {},
                               .author_cap = {}}};
@@ -102,14 +102,14 @@ struct Window {
     }()};
 
     explicit Window(const Project& project) : parts(project.root) {
-        host.add_builtin(manifest_of("mstudio.part", mstudio::Role::domain), [this](const mstudio::Manifest&) {
+        host.add_builtin(manifest_of("mstudio.part", workbench::Role::domain), [this](const workbench::Manifest&) {
             auto made = std::make_unique<Lent>();
             made->lent = {&parts};
             return made;
         });
         expect(fatal(host.enable("mstudio.part").has_value()));
         const auto name = host.discover_plugin(project.plugin);
-        expect(fatal(name.has_value())) << (name ? "" : mstudio::to_text(name.error()));
+        expect(fatal(name.has_value())) << (name ? "" : workbench::to_text(name.error()));
         mstudio::Layout layout;
         mstudio::LayoutNode area;
         area.kind = mstudio::LayoutNode::Kind::area;
@@ -119,7 +119,7 @@ struct Window {
         workbench = std::make_unique<mstudio::Workbench>(std::move(layout), host);
         editors::add_editors(*workbench);
         (void)host.enable(*name);
-        expect(fatal(host.find(*name)->state == mstudio::PluginState::active)) << host.find(*name)->why;
+        expect(fatal(host.find(*name)->state == workbench::PluginState::active)) << host.find(*name)->why;
         held = {workbench.get()};
         std::ranges::copy(host.subjects(), std::back_inserter(held));
         studio = std::make_unique<editors::Studio>(*workbench, std::vector<agent::Subject*>{&parts});
@@ -129,7 +129,7 @@ struct Window {
     }
     ~Window() { editors::detach(*studio, headless.runtime()); }
 
-    std::string answered(const mstudio::Manifest& plugin, std::string_view request) {
+    std::string answered(const workbench::Manifest& plugin, std::string_view request) {
         const auto author = plugin.author.empty() ? std::nullopt : openas::parse(plugin.author);
         agent::SubjectSession session(held, {.actor = author.value_or(openas::Actor{openas::Kind::program, plugin.name, {}})});
         const Reply reply = ask(session, request);

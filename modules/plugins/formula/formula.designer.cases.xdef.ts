@@ -4,7 +4,7 @@
 // terms following, taken back; one cell of the matrix written (its term `0.body.cell.1.1.0`: the parentheses' body,
 // row 1, column 1); a derivation of two steps laid out (each step's formula, and a copy of the first step for the second
 // morph) and taken back.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

@@ -10,6 +10,8 @@ import mcpplibs.os;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 namespace fs = std::filesystem;

@@ -8,6 +8,7 @@ import meng.agent;
 import hanim.timeline;
 import mstudio.project.works;
 import omui;
+import workbench.view;
 import :work;
 
 namespace mstudio::cli::work {
@@ -52,7 +53,7 @@ std::vector<Happening> happenings(const Seen& seen, const omui::Theme& theme, co
             region(done.places[each]);
             if (act.kind == ActKind::move || !std::isfinite(done.places[each].x)) region(done.before[each]);
         }
-        shown.push_back({.at = act.at, .ended = act.ended, .seen = omui::seen_for(motion), .who = act.actor,
+        shown.push_back({.at = act.at, .ended = act.ended, .seen = workbench::seen_for(motion), .who = act.actor,
                          .subject = act.targets.empty() ? std::string() : act.targets.front().subject, .words = std::string(words_of(act)), .regions = std::move(regions)});
     }
     return mstudio::work::bursts(shown, near * std::min(look.window.width, look.window.height));

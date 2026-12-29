@@ -23,6 +23,8 @@ import :work;
 
 namespace mstudio::cli::work {
 
+using namespace workbench;
+
 namespace {
 
 namespace agent = meng::agent;

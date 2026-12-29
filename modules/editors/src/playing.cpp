@@ -9,6 +9,8 @@ import omui.ui.base;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 constexpr double well_into = 0.4;  // of its length
 }

@@ -20,6 +20,8 @@ import mcpplibs.os;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 namespace agent = meng::agent;

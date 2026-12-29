@@ -14,6 +14,8 @@ import omui.ui.base;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 // The line of a source an area's state asks for (0 none).

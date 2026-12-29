@@ -1,4 +1,4 @@
-import { operation, request } from "mstudio/plugin";
+import { operation, request } from "omui/app";
 
 type Node = { address: string; kind: string; label: string; children: number };
 type Property = { name: string; type: string; value: unknown };

@@ -14,6 +14,8 @@ import mlibs.quote;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 // A placement as it was read: its node, what writes it, its size and the size it is shown at (an axis of no size —

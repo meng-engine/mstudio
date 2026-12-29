@@ -95,7 +95,6 @@ struct Page {
                                               .name = "Meng Studio",
                                               .domains = {mstudio::animation(), mstudio::behaviors(), mstudio::worlds(), mstudio::material_lab(), mstudio::project_assets(), mstudio::vector_operations()},
                                               .plugins = {},
-                                              .installed = {},
                                               .carried = designers.value_or(std::filesystem::path{}),
                                               .document = {},
                                               .follows = std::move(following),

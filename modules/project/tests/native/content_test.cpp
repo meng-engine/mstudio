@@ -48,8 +48,8 @@ std::map<std::string, std::string> modules(const std::filesystem::path& director
 }
 
 struct Opened {
-    std::unique_ptr<mstudio::Plugin> documents;  // the shots' documents, where they are shared with the film
-    std::unique_ptr<mstudio::Plugin> plugin;
+    std::unique_ptr<workbench::Plugin> documents;  // the shots' documents, where they are shared with the film
+    std::unique_ptr<workbench::Plugin> plugin;
     std::shared_ptr<agent::Changes> changes = std::make_shared<agent::Changes>();
     std::unique_ptr<agent::SubjectSession> session;
     [[nodiscard]] std::vector<agent::Subject*> subjects() const {

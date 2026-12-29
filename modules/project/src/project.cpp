@@ -20,6 +20,8 @@ import :notice;
 
 namespace mstudio {
 
+using namespace workbench;
+
 namespace {
 
 // hanim's documents as a built-in domain plugin: what the workbench's editors open.
@@ -178,7 +180,7 @@ namespace {
 // The files of the project's own plugins, as one of its domains.
 struct PluginFilesDomain final : Plugin {
     PluginFiles files;
-    PluginFilesDomain(PluginHost& host, const std::filesystem::path& directory) : files(host, directory, {".view.xdef.ts", ".view.xdef.json"}) {}
+    PluginFilesDomain(PluginHost& host, const std::filesystem::path& directory) : files(host, {.directory = directory, .held = {".view.xdef.ts", ".view.xdef.json"}}) {}
     std::vector<meng::agent::Subject*> subjects() override { return {&files}; }
 };
 
@@ -252,7 +254,7 @@ struct Project::Impl {
     void start_record() {
         if (!record) return;
         const auto when = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
-        const std::filesystem::path kept = directory / ".mstudio" / "work";
+        const std::filesystem::path kept = records_of(directory) / "work";
         std::string name = std::format("{:%Y-%m-%dT%H-%M-%SZ}", when);
         std::error_code ignored;
         for (int again = 2; std::filesystem::exists(mcpplibs::os::fs::extended(kept / (name + ".requests.jsonl")), ignored); ++again) name = std::format("{:%Y-%m-%dT%H-%M-%SZ}-{}", when, again);
@@ -270,7 +272,8 @@ struct Project::Impl {
                                                                                       // The person's arranging of areas while what was missed plays is of the view too.
                                                                                       return of_the_view(act) || (studio->catching_up() && act.operation.starts_with("workbench.") && act.actor.starts_with("person"));
                                                                                   },
-                                                                                  .looking = looks_at_the_record});
+                                                                                  .looking = looks_at_the_record,
+                                                                                  .within = directory});
         if (started) recorder = std::move(*started);
         else if (told) told(std::format("the session is not recorded: {}", started.error()));
     }
@@ -446,15 +449,12 @@ std::expected<std::unique_ptr<Project>, std::string> Project::open(Opening openi
     impl.record_pointer = opening.record_pointer;
     impl.watches = opening.watches;
     impl.told = opening.told;
-    impl.plugins = std::make_unique<PluginHost>(HostOptions{.workbench_major = workbench_major,
-                                                                  .request = [&impl](const Manifest& plugin, std::string_view request) { return impl.answered(plugin, request); },
-                                                                  .limits = {},
-                                                                  .service_limits = {},
-                                                                  .project = dir,
-                                                                  .agreements = opening.agreements,
-                                                                  .shipped = opening.carried,
-                                                                  .told = {},
-                                                                  .author_cap = {}});
+    HostOptions hosted = host_options();
+    hosted.request = [&impl](const Manifest& plugin, std::string_view request) { return impl.answered(plugin, request); };
+    hosted.project = dir;
+    hosted.agreements = opening.agreements;
+    hosted.shipped = opening.carried;
+    impl.plugins = std::make_unique<PluginHost>(std::move(hosted));
     PluginHost& plugins = *impl.plugins;
     plugins.on_change([&impl](std::string_view what, const PluginEntry& plugin) {
         if (what == "deactivated" || what == "disabled") impl.served.erase(plugin.manifest.name);
@@ -481,7 +481,7 @@ std::expected<std::unique_ptr<Project>, std::string> Project::open(Opening openi
     });
     if (auto enabled = plugins.enable("mstudio.plugin.files"); !enabled) return std::unexpected(enabled.error());
     // Every domain's sources under one history — the authority's, where this project follows another's.
-    impl.history = std::make_unique<ProjectHistory>([&impl] { return impl.plugins ? impl.plugins->subjects() : std::vector<meng::agent::Subject*>{}; }, dir / ".mstudio" / "history");
+    impl.history = std::make_unique<ProjectHistory>([&impl] { return impl.plugins ? impl.plugins->subjects() : std::vector<meng::agent::Subject*>{}; }, records_of(dir) / "history");
     impl.history->on_ask([&impl, theirs](const meng::agent::Request& request) {
         if (const auto files = impl.served.find("mstudio.plugin.files"); files != impl.served.end()) static_cast<PluginFilesDomain&>(*files->second).files.by(request.actor, request.joined || theirs);
     });
@@ -513,12 +513,14 @@ std::expected<std::unique_ptr<Project>, std::string> Project::open(Opening openi
     }
     // What the project lists as installed is its own say: enabled where this user agreed to it (D-455).
     std::string unagreed;
-    if (const auto installed = dir / ".mstudio" / "plugins"; std::filesystem::is_directory(mcpplibs::os::fs::extended(installed), error)) {
-        discover(installed);
-        for (const std::string& name : opening.installed) {
-            if (!plugins.find(name) || plugins.agreed(name)) enable(name);
-            else unagreed += std::format("{}`{}`", unagreed.empty() ? "" : ", ", name);
-        }
+    const std::vector<omui::app::Installed> installed = omui::app::Applications(dir / ".mstudio" / "plugins").all();
+    for (const omui::app::Installed& one : installed)
+        if (const auto found = plugins.discover_plugin(one.directory); !found)
+            for (const mlibs::json::Problem& problem : found.error()) told(problem.message);
+    for (const omui::app::Installed& one : installed) {
+        if (!one.enabled || !plugins.find(one.name)) continue;
+        if (plugins.agreed(one.name)) enable(one.name);
+        else unagreed += std::format("{}`{}`", unagreed.empty() ? "" : ", ", one.name);
     }
     if (!unagreed.empty())
         told(std::format("this project lists {} as installed and you have not agreed to run it: found, not enabled. Enabling it in the window (Plugins) is the agreement, or "
@@ -533,7 +535,7 @@ std::expected<std::unique_ptr<Project>, std::string> Project::open(Opening openi
             if (!folder.is_directory()) continue;
             const bool there = std::ranges::any_of(std::filesystem::directory_iterator(folder.path()), [&](const auto& file) {
                 const std::string name = mcpplibs::os::fs::utf8(file.path().filename());
-                const auto end = name.find(".plugin.xdef.");
+                const auto end = name.find(".app.xdef.");
                 return end != std::string::npos && plugins.find(name.substr(0, end)) != nullptr;
             });
             if (there) continue;

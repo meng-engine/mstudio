@@ -12,6 +12,7 @@ import :state;
 
 namespace mstudio::part {
 
+
 namespace {
 
 namespace geom = mlibs::geom;

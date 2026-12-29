@@ -1,6 +1,6 @@
 // The audit's cases over its fixture: a bar that shows and one that hardly does, a disc lost outside the picture and one a
 // step brings in.
-import { defineCases } from "mstudio/define";
+import { defineCases } from "workbench/define";
 
 export default defineCases({
   cases: [

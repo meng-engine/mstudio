@@ -1,7 +1,7 @@
 // The part designer's code: it shows the subject `part`'s reading of a part (part.read) as a viewport's scene, the chosen
 // face with the dimensions that hold it, the parameters and a sketch drawn flat, and makes each edit by the part's own
 // request. It keeps one thing: which face is chosen.
-import { operation, request, state } from "mstudio/plugin";
+import { operation, request, state } from "omui/app";
 
 type Asked = Record<string, unknown>;
 type Element = { id: number; kind: string; at?: number[]; of?: number[]; radius?: number; clockwise?: boolean; name?: string };

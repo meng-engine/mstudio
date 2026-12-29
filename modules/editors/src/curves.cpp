@@ -13,6 +13,8 @@ import mlibs.quote;
 
 namespace mstudio::editors {
 
+using namespace workbench;
+
 namespace {
 
 // An easing shown: its property, the request that writes it, and whether it is the domain's default (no value).

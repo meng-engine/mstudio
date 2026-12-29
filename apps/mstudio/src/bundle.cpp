@@ -1,21 +1,17 @@
 // mstudio pack | install (cli.cppm; the plan 2026-12-21's WB4): what Meng Studio distributes — a plugin's directory,
 // a project's assets — as a bundle (mlibs.delivery.bundle: one file, its manifest signed by its publisher's key), and
-// a bundle installed into a project: checked against its signature and hashes; a plugin unpacked into a directory of
-// its own, held to Meng Studio's suite there, and only then placed among the project's plugins and enabled (the
-// project's record, `.mstudio/installed.json`, which `mstudio open` reads); assets put into the project's store by
-// their hashes, their descriptions beside the project's.
+// a bundle installed into a project: checked against its signature and hashes; a plugin as any application is
+// (omui.app:package), held to Meng Studio's suite before it is placed among the project's (`.mstudio/plugins`, whose record
+// `mstudio open` reads); assets put into the project's store by their hashes, their descriptions beside the project's.
 module mstudio.cli;
 
-import :key;
 import std;
 import mcpplibs.os;
 import mlibs.hash;
-import mlibs.json;
 import mlibs.crypto;
 import mlibs.delivery;
 import mlibs.delivery.bundle;
 import openas;
-import meng.agent.documents;
 import mstudio;
 import mstudio.assets;
 import mstudio.plugin.cts;
@@ -23,55 +19,75 @@ import mstudio.editors;
 
 namespace mstudio::cli {
 
+using namespace workbench;
+
 namespace {
 
 namespace os = mcpplibs::os;
 using meng::agent::json_text;
 
-// The publisher's key: a file holding its seed as hex, or the keyring's (`mstudio`, `publisher`), made there on first use.
-std::expected<mlibs::crypto::SigningKey, std::string> publisher_key(const std::optional<std::string>& file) {
-    auto found = key_of(file, "publisher");
-    if (!found) return std::unexpected(std::move(found.error()));
-    // A publisher's key is kept, or it is none: what it signs is told apart by it.
-    if (found->not_kept) return std::unexpected(std::format("no publisher's key: the keyring cannot keep one ({}); name a file with its seed (`--key FILE`)", *found->not_kept));
-    return std::move(found->key);
-}
-
-bool has_plugin(const std::filesystem::path& directory) {
-    std::error_code error;
-    for (const auto& file : std::filesystem::directory_iterator(os::fs::extended(directory), error)) {
-        const std::string name = os::fs::utf8(file.path().filename());
-        if (name.ends_with(".plugin.xdef.ts") || name.ends_with(".plugin.xdef.json")) return true;
+// Installed, or gone back to, by a person, it is theirs to run (D-455). The project's record alone is no agreement: what
+// another installed waits for the person, who enables it in the workbench.
+bool agrees(const omui::app::Installed& placed, const openas::Actor& actor, std::string_view command, std::ostream& err) {
+    if (actor.kind != openas::Kind::person) return false;
+    HostOptions options = host_options();
+    options.agreements = user_agreements("mstudio");
+    PluginHost host(std::move(options));
+    if (!host.discover_plugin(placed.directory)) return false;
+    if (const auto kept = host.agree(placed.name); !kept) {
+        err << std::format("mstudio {}: {}\n", command, kept.error());
+        return false;
     }
-    return false;
+    return true;
 }
-
-// The project's record of what was installed: by name, its kind, version, publisher and whether it is enabled.
-std::filesystem::path record_of(const std::filesystem::path& project) { return project / ".mstudio" / "installed.json"; }
 
 }  // namespace
 
+int plugin_back(const meng::agent::Arguments& arguments, const openas::Actor& actor, std::ostream& out, std::ostream& err) {
+    const std::filesystem::path project = std::filesystem::absolute(os::fs::from_utf8(arguments.value("dir").value_or(".")));
+    const auto placed = omui::app::Applications(project / ".mstudio" / "plugins").back(arguments.value("name").value_or(""));
+    if (!placed) {
+        err << std::format("mstudio plugin back: {}\n", placed.error());
+        return 1;
+    }
+    const bool agreed = agrees(*placed, actor, "plugin back", err);
+    out << std::format(R"({{"name":{},"version":{},"before":{},"agreed":{}}})", json_text(placed->name), json_text(placed->version), json_text(placed->before), agreed) << '\n';
+    return 0;
+}
+
 int pack(const meng::agent::Arguments& arguments, std::ostream& out, std::ostream& err) {
     const std::filesystem::path directory = std::filesystem::absolute(os::fs::from_utf8(arguments.value("dir").value_or(".")));
-    mlibs::delivery::Bundle bundle;
-    if (has_plugin(directory)) {
-        // A plugin: its directory whole, named and versioned by its manifest.
-        std::filesystem::path manifest_file;
-        for (const auto& file : std::filesystem::directory_iterator(os::fs::extended(directory)))
-            if (const std::string name = os::fs::utf8(file.path().filename()); name.ends_with(".plugin.xdef.ts") || name.ends_with(".plugin.xdef.json")) manifest_file = directory / file.path().filename();
-        auto manifest = load_manifest(manifest_file);
-        if (!manifest) {
-            err << std::format("mstudio pack: {}\n", manifest.error().front().text());
+    auto key = omui::app::publisher_key(arguments.value("key").transform([](const std::string& named) { return os::fs::from_utf8(named); }));
+    if (!key) {
+        err << std::format("mstudio pack: {}\n", key.error());
+        return 1;
+    }
+    const auto written = [&](std::string_view kind, std::string_view name, std::string_view version, std::size_t files, std::string_view bytes) {
+        const std::filesystem::path file = os::fs::from_utf8(arguments.value("out").value_or(std::format("{}-{}.bundle", name, version)));
+        if (auto kept = os::fs::write(file, bytes); !kept) {
+            err << std::format("mstudio pack: {}: {}\n", os::fs::utf8(file), kept.error().message());
             return 1;
         }
-        auto files = mlibs::delivery::files_of(directory);
-        if (!files) {
-            err << std::format("mstudio pack: {}\n", files.error());
+        out << std::format(R"({{"file":{},"kind":{},"name":{},"version":{},"files":{},"publisher":"{}"}})", json_text(os::fs::utf8(std::filesystem::absolute(file))), json_text(kind), json_text(name),
+                           json_text(version), files, key->public_key().hex())
+            << '\n';
+        return 0;
+    };
+    const auto manifest = omui::app::manifest_in(directory);
+    if (manifest) {
+        // A plugin: its directory whole, named and versioned by its manifest, whose designers' layouts read too.
+        if (const auto read = plugin_manifest(*manifest); !read) {
+            err << std::format("mstudio pack: {}\n", to_text(read.error()));
             return 1;
         }
-        bundle = {.kind = "plugin", .name = manifest->name,
-                  .version = std::format("{}.{}.{}", manifest->version.major, manifest->version.minor, manifest->version.patch), .files = std::move(*files), .publisher = {}};
-    } else if (std::filesystem::is_directory(os::fs::extended(directory / "assets"))) {
+        const auto packed = omui::app::pack(directory, *key);
+        if (!packed) {
+            err << std::format("mstudio pack: {}\n", packed.error());
+            return 1;
+        }
+        return written(omui::app::package_kind, packed->name, packed->version, packed->files, packed->bytes);
+    }
+    if (std::filesystem::is_directory(os::fs::extended(directory / "assets"))) {
         // A project's assets: each description, and the block it names from the store.
         const mlibs::delivery::Blocks store(directory / ".studio" / "blocks");
         std::vector<mlibs::delivery::BundledFile> files;
@@ -98,25 +114,11 @@ int pack(const meng::agent::Arguments& arguments, std::ostream& out, std::ostrea
         }
         std::ranges::sort(files, {}, &mlibs::delivery::BundledFile::path);
         files.erase(std::ranges::unique(files, {}, &mlibs::delivery::BundledFile::path).begin(), files.end());
-        bundle = {.kind = "assets", .name = os::fs::utf8(directory.filename()), .version = "0", .files = std::move(files), .publisher = {}};
-    } else {
-        err << std::format("mstudio pack: `{}` is neither a plugin (its <name>.plugin.xdef.ts) nor a project with assets (assets/)\n", os::fs::utf8(directory));
-        return 2;
+        const mlibs::delivery::Bundle bundle{.kind = "assets", .name = os::fs::utf8(directory.filename()), .version = "0", .files = std::move(files), .publisher = {}};
+        return written(bundle.kind, bundle.name, bundle.version, bundle.files.size(), mlibs::delivery::write_bundle(bundle, *key));
     }
-    auto key = publisher_key(arguments.value("key"));
-    if (!key) {
-        err << std::format("mstudio pack: {}\n", key.error());
-        return 1;
-    }
-    const std::filesystem::path file = os::fs::from_utf8(arguments.value("out").value_or(std::format("{}-{}.bundle", bundle.name, bundle.version)));
-    if (auto written = os::fs::write(file, mlibs::delivery::write_bundle(bundle, *key)); !written) {
-        err << std::format("mstudio pack: {}: {}\n", os::fs::utf8(file), written.error().message());
-        return 1;
-    }
-    out << std::format(R"({{"file":{},"kind":{},"name":{},"version":{},"files":{},"publisher":"{}"}})", json_text(os::fs::utf8(std::filesystem::absolute(file))),
-                       json_text(bundle.kind), json_text(bundle.name), json_text(bundle.version), bundle.files.size(), key->public_key().hex())
-        << '\n';
-    return 0;
+    err << std::format("mstudio pack: {}, and no assets (assets/) are\n", manifest.error());
+    return 2;
 }
 
 int install(const meng::agent::Arguments& arguments, const openas::Actor& actor, std::ostream& out, std::ostream& err) {
@@ -181,119 +183,31 @@ int install(const meng::agent::Arguments& arguments, const openas::Actor& actor,
         out << std::format(R"({{"kind":"assets","name":{},"publisher":"{}","assets":{},"blocks":{}}})", json_text(bundle->name), bundle->publisher, descriptions, blocks) << '\n';
         return 0;
     }
-    if (bundle->kind != "plugin") {
-        err << std::format("mstudio install: a bundle of `{}` is not one this installs (plugin, assets)\n", bundle->kind);
-        return 1;
-    }
-    // A plugin: unpacked apart, held to the suite there, and only then placed and enabled. Its bundle's name and version
-    // are claims until its manifest is read: they are a manifest's name and version, or nothing is made of them (D-455).
-    if (!dotted_name(bundle->name) || !parse_version(bundle->version)) {
-        err << std::format("mstudio install: a plugin's name is words of lowercase letters and digits, its version major.minor.patch: `{}` `{}` are not\n", bundle->name, bundle->version);
-        return 1;
-    }
+    // A plugin: installed as any application is, held to the suite before it is placed. The suite runs what it checks. A
+    // program is run by a person's asking alone — installing it is that —, never by an agent's: then it is placed unchecked,
+    // and waits for the person, who enables it.
     const std::filesystem::path plugins = project / ".mstudio" / "plugins";
-    const std::filesystem::path place = plugins / os::fs::from_utf8(bundle->name);
-    if (std::filesystem::exists(os::fs::extended(place)) && !replace) {
-        err << std::format("mstudio install: `{}` is installed: `--replace` to put this one ({}) in its place\n", bundle->name, bundle->version);
-        return 1;
-    }
-    // Beside those installed, which it may require; hidden, it is none of them yet.
-    const std::filesystem::path staged = place.parent_path() / std::format(".{}-{}", bundle->name, bundle->version);
-    std::error_code ignored;
-    std::filesystem::remove_all(os::fs::extended(staged), ignored);
-    if (auto unpacked = mlibs::delivery::unpack(*bundle, staged); !unpacked) {
-        err << std::format("mstudio install: {}\n", unpacked.error());
-        return 1;
-    }
-    // The manifest it carries says what it is: the bundle's name and version are the same, or it is another's.
-    bool named_so = false;
-    for (const auto& file : std::filesystem::directory_iterator(os::fs::extended(staged), ignored))
-        if (const std::string name = os::fs::utf8(file.path().filename()); name.ends_with(".plugin.xdef.ts") || name.ends_with(".plugin.xdef.json"))
-            if (const auto manifest = load_manifest(staged / file.path().filename()); manifest && manifest->name == bundle->name && version_text(manifest->version) == bundle->version) named_so = true;
-    if (!named_so) {
-        err << std::format("mstudio install: the manifest in `{}` {} does not say that name and version: not installed\n", bundle->name, bundle->version);
-        std::filesystem::remove_all(os::fs::extended(staged), ignored);
-        return 1;
-    }
-    // A service's program is a file to run: a bundle keeps bytes, not whether they run.
-    bool service = false;
-    for (const auto& file : std::filesystem::directory_iterator(os::fs::extended(staged), ignored))
-        if (const std::string name = os::fs::utf8(file.path().filename()); name.ends_with(".plugin.xdef.ts") || name.ends_with(".plugin.xdef.json"))
-            if (const auto manifest = load_manifest(staged / file.path().filename()); manifest && manifest->tier == Tier::service) {
-                service = true;
-                if (!meng::agent::documents::below(manifest->entry)) {
-                    err << std::format("mstudio install: `{}` names a program outside of its own directory (`{}`): not installed\n", bundle->name, manifest->entry);
-                    std::filesystem::remove_all(os::fs::extended(staged), ignored);
-                    return 1;
-                }
-                const std::filesystem::path program = os::fs::from_utf8(manifest->entry);
-                for (const auto& each : std::filesystem::recursive_directory_iterator(os::fs::extended(staged / program.parent_path()), ignored))
-                    if (each.path().filename() == program.filename())
-                        std::filesystem::permissions(each.path(), std::filesystem::perms::owner_exec | std::filesystem::perms::group_exec, std::filesystem::perm_options::add, ignored);
-            }
-    // The suite runs what it checks. A program is run by a person's asking alone — installing it is that —, never by an
-    // agent's: then it is placed unchecked, and waits for the person, who enables it.
-    const bool checks = !service || actor.kind == openas::Kind::person;
+    bool checks = false;
+    mlibs::cts::Tally tally;
     mstudio::editors::register_components();
-    const mlibs::cts::Tally tally = checks ? plugin::cts::check(staged, project_plugins()) : mlibs::cts::Tally{};
-    if (checks && !tally.ok()) {
+    const auto placed = omui::app::Applications(plugins).install(*bytes, {.publisher = publisher, .replace = replace, .check = [&](const Manifest& manifest, const std::filesystem::path& staged) -> std::expected<void, std::string> {
+        checks = manifest.tier != Tier::service || actor.kind == openas::Kind::person;
+        if (!checks) return {};
+        tally = plugin::cts::check(staged, project_plugins());
+        if (tally.ok()) return {};
         out << plugin::cts::report(tally, staged);
-        err << std::format("mstudio install: `{}` does not pass the suite: not installed\n", bundle->name);
-        std::filesystem::remove_all(os::fs::extended(staged), ignored);
+        return std::unexpected("it does not pass the suite");
+    }});
+    if (!placed) {
+        err << std::format("mstudio install: {}\n", placed.error());
         return 1;
     }
-    // What is removed for it is a directory of the plugins' own, checked here, where it is removed.
-    if (std::filesystem::weakly_canonical(place, ignored).parent_path() != std::filesystem::weakly_canonical(plugins, ignored)) {
-        err << std::format("mstudio install: {} is no directory among the project's plugins: left as it is\n", os::fs::utf8(place));
-        std::filesystem::remove_all(os::fs::extended(staged), ignored);
-        return 1;
-    }
-    std::filesystem::remove_all(os::fs::extended(place), ignored);
-    std::filesystem::create_directories(os::fs::extended(place.parent_path()), ignored);
-    std::error_code moved;
-    std::filesystem::rename(os::fs::extended(staged), os::fs::extended(place), moved);
-    if (moved) {
-        err << std::format("mstudio install: cannot place it in {}: {}\n", os::fs::utf8(place), moved.message());
-        return 1;
-    }
-    // The project's record: this one enabled, the others as they were.
-    std::string kept = "{\"$format\":\"installed@1\",\"plugins\":[";
-    bool comma = false;
-    if (const auto before = os::fs::read(record_of(project)))
-        if (auto read = mlibs::json::Document::parse(*before, "installed"))
-            for (const auto& one : read->root()["plugins"].items())
-                if (one["name"].text() != bundle->name) {
-                    kept += std::format("{}{}", comma ? "," : "", one.dump());
-                    comma = true;
-                }
-    kept += std::format(R"({}{{"name":{},"version":{},"publisher":"{}","enabled":true}}]}})", comma ? "," : "", json_text(bundle->name), json_text(bundle->version),
-                        bundle->publisher);
-    (void)os::fs::write(record_of(project), kept + "\n");
-    // Installed by a person, it is theirs to run (D-455). The project's record alone is no agreement: what another
-    // installed waits for the person, who enables it in the workbench.
-    bool agreed = false;
-    if (actor.kind == openas::Kind::person) {
-        HostOptions options;
-        options.agreements = user_agreements();
-        PluginHost host(std::move(options));
-        if (host.discover_plugin(place))
-            if (const auto kept_agreement = host.agree(bundle->name); !kept_agreement) err << std::format("mstudio install: {}\n", kept_agreement.error());
-            else agreed = true;
-    }
-    out << std::format(R"({{"kind":"plugin","name":{},"version":{},"publisher":"{}","checked":{},"passed":{},"at":{},"enabled":true,"agreed":{}}})", json_text(bundle->name),
-                       json_text(bundle->version), bundle->publisher, checks, tally.count(mlibs::cts::Status::passed), json_text(os::fs::utf8(place)), agreed)
+    const bool agreed = agrees(*placed, actor, "install", err);
+    out << std::format(R"({{"kind":"{}","name":{},"version":{},"before":{},"publisher":"{}","checked":{},"passed":{},"at":{},"enabled":true,"agreed":{}}})", omui::app::package_kind, json_text(placed->name),
+                       json_text(placed->version), placed->before.empty() ? std::string("null") : json_text(placed->before), placed->publisher, checks, tally.count(mlibs::cts::Status::passed),
+                       json_text(os::fs::utf8(placed->directory)), agreed)
         << '\n';
     return 0;
-}
-
-// The plugins a project installed and enabled (`.mstudio/installed.json`): where `mstudio open` finds them.
-std::vector<std::string> installed_plugins(const std::filesystem::path& project) {
-    std::vector<std::string> out;
-    if (const auto text = os::fs::read(record_of(project)))
-        if (auto read = mlibs::json::Document::parse(*text, "installed"))
-            for (const auto& one : read->root()["plugins"].items())
-                if (one["enabled"].boolean().value_or(false)) out.emplace_back(one["name"].text().value_or(""));
-    return out;
 }
 
 }  // namespace mstudio::cli

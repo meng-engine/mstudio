@@ -28,7 +28,7 @@ A request is asked at its own moment whatever the cut leaves out, so what a late
 
 ## How an act is shown
 
-Every request that does something, or looks at a place, is an act of one kind — `look`, `point`, `select`, `hold`, `set`, `type`, `insert`, `remove`, `move`, `run`, `undo`, `ask`, `refuse`, `say` — and a table says how each is shown: what the pointer does there, and pieces drawn at the place, each by one of hanim's recipes. An operation's own entry is of it done: one refused, or waiting for a person, is shown as every `refuse` and `ask` is. Words name what an act has (`{property}`, `{before}`, `{after}`, `{operation}`, `{intent}`, `{text}`), `{intent|operation}` the first of them that says something. A theme, a plugin (`contributes.acts`), a project (`data/<name>.acts.xdef.ts`), a person (`participants.acts`) and a film (`--acts`, the track `acts`) each write over the one before.
+Every request that does something, or looks at a place, is an act of one kind — `look`, `point`, `select`, `hold`, `set`, `type`, `insert`, `remove`, `move`, `run`, `undo`, `ask`, `refuse`, `say` — and a table says how each is shown: what the pointer does there, and pieces drawn at the place, each by one of hanim's recipes. An operation's own entry is of it done: one refused, or waiting for a person, is shown as every `refuse` and `ask` is. Words name what an act has (`{property}`, `{before}`, `{after}`, `{operation}`, `{intent}`, `{text}`), `{intent|operation}` the first of them that says something. A theme, a plugin (its manifest's `acts`), a project (`data/<name>.acts.xdef.ts`), a person (`participants.acts`) and a film (`--acts`, the track `acts`) each write over the one before.
 
 ```ts
 import { defineActs } from "omui/define";

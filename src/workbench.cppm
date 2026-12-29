@@ -10,9 +10,8 @@ export module mstudio:workbench;
 import std;
 import meng.agent;
 import meng.agent.control;
-import :plugin;
+import workbench;
 import :layout;
-import :host;
 import meng.agent.control;
 
 export namespace mstudio {
@@ -92,7 +91,7 @@ struct EditorType {
     std::vector<std::string> opens;
     std::string plugin;
     bool follows = false;
-    std::string layout{};  // a designer's own interface (EditorContribution::layout); empty: none is entered
+    std::string layout{};  // a designer's own interface (EditorPlace::layout); empty: none is entered
     double share = 0.5;    // of the area it is opened beside, how much it takes: a list or a panel less than half
 };
 
@@ -106,13 +105,13 @@ class Workbench final : public meng::agent::Subject {
 public:
     // Over a project's layout (what `workbench.layout.reset` goes back to) and the host of its plugins (kept by
     // reference: it outlives the workbench).
-    Workbench(Layout project, PluginHost& plugins);
+    Workbench(Layout project, workbench::PluginHost& plugins);
     ~Workbench() override;
     Workbench(const Workbench&) = delete;
     Workbench& operator=(const Workbench&) = delete;
 
     // The host of its plugins (what an editor of a plugin's type reads the plugin's view from).
-    [[nodiscard]] PluginHost& plugins() noexcept;
+    [[nodiscard]] workbench::PluginHost& plugins() noexcept;
     // A built-in editor type (the generic editors register theirs).
     void add_editor(EditorType type);
     // Built in, then the enabled plugins' contributions.

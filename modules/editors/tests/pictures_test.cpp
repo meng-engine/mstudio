@@ -78,7 +78,7 @@ struct Source final : editors::PictureSource {
 // A window on a sheet, its pictures drawn apart by another that shares its log and its version; on the window's own time.
 struct Desk {
     Sheet sheet;
-    mstudio::PluginHost plugins;
+    workbench::PluginHost plugins{mstudio::host_options()};
     mstudio::Workbench workbench{editors::first_layout({.document = "page"}), plugins};
     std::unique_ptr<editors::Studio> studio;
     std::shared_ptr<std::atomic<int>> made = std::make_shared<std::atomic<int>>(0);
