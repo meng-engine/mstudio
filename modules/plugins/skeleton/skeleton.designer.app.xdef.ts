@@ -17,7 +17,7 @@ export default defineApp({
         {
           id: "skeleton-designer",
           opens: ["rig", "joints"],
-          view: "ui/skeleton-designer.view.xdef.ts",
+          view: "ui/skeleton-designer.ts",
           layout: { area: "skeleton", editor: "skeleton-designer", of: "@" },
         },
       ],

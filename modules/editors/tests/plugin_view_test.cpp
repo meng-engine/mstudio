@@ -80,7 +80,7 @@ struct Window {
 };
 
 // The title as the template writes it: a word of the plugin's, by its key.
-constexpr std::string_view worded = R"(text: { tr: "notes.title" })";
+constexpr std::string_view worded = R"(text: tr("notes.title"))";
 
 }  // namespace
 
@@ -96,10 +96,10 @@ static UTest cases{"mstudio.editors.plugin", [] {
 
         // An agent edits the view's source as the design service gives it: `props`, then the write it names.
         agent::SubjectSession helper({window.design.get()}, {.actor = {openas::Kind::agent, "helper", {}}});
-        const Reply props = ask(helper, R"({"op":"props","subject":"plugin","at":"ui/notes.view.xdef.ts"})");
+        const Reply props = ask(helper, R"({"op":"props","subject":"plugin","at":"ui/notes.ts"})");
         auto parsed = mlibs::json::Document::parse(props.data, "props");
         expect(fatal(props.done && parsed.has_value())) << props.text;
-        const auto file = root / "notes" / "ui" / "notes.view.xdef.ts";
+        const auto file = root / "notes" / "ui" / "notes.ts";
         const std::string before = mcpplibs::os::fs::read(file).value_or("");
         std::string after = before;
         after.replace(after.find(worded), worded.size(), R"(text: "Notes, by the helper")");
@@ -111,7 +111,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
         expect(window.text("notes.title") == "Notes, by the helper") << "shown at the next settle: " << window.text("notes.title");
         // On record: the agent's change of the file, which its undo takes back to the byte.
         const Reply changes = ask(helper, R"({"op":"changes","subject":"plugin","since":0})");
-        expect(changes.data.contains(R"("address":"ui/notes.view.xdef.ts")") && changes.data.contains("agent:helper")) << changes.data;
+        expect(changes.data.contains(R"("address":"ui/notes.ts")") && changes.data.contains("agent:helper")) << changes.data;
         expect(ask(helper, R"({"op":"undo"})").done);
         expect(mcpplibs::os::fs::read(file).value_or("") == before) << "the bytes back";
         window.headless.settle();
@@ -136,14 +136,14 @@ static UTest cases{"mstudio.editors.plugin", [] {
         Window window(root / "notes");
         window.headless.runtime().resize({1280, 800}, 1);  // the panel is a quarter of it: about 300 wide
         window.headless.settle();
-        const auto file = root / "notes" / "ui" / "notes.view.xdef.ts";
+        const auto file = root / "notes" / "ui" / "notes.ts";
         const std::string first_text = mcpplibs::os::fs::read(file).value_or("");
         // An agent commits the plugin as written, then a retitled view.
         agent::SubjectSession helper({window.design.get()}, {.actor = {openas::Kind::agent, "helper", {}}});
         expect(fatal(ask(helper, R"({"op":"plugin.history.commit","message":"as written"})").done));
         std::string retitled = first_text;
         retitled.replace(retitled.find(worded), worded.size(), R"(text: "Notes, retitled")");
-        expect(fatal(ask(helper, std::format(R"({{"op":"plugin.edit","path":"ui/notes.view.xdef.ts","text":{}}})", agent::json_text(retitled))).done));
+        expect(fatal(ask(helper, std::format(R"({{"op":"plugin.edit","path":"ui/notes.ts","text":{}}})", agent::json_text(retitled))).done));
         expect(fatal(ask(helper, R"({"op":"plugin.history.commit","message":"retitled"})").done));
         const Reply listed = ask(helper, R"({"op":"plugin.history"})");
         auto log = mlibs::json::Document::parse(listed.data, "history");
@@ -168,7 +168,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
             const omui::Value value = window.headless.runtime().get(line, "text");
             if (value.type() == omui::Value::Type::text) lines += std::string(value.as_string()) + "\n";
         }
-        expect(lines.contains("ui/notes.view.xdef.ts, from line") && lines.contains("− ") && lines.contains("notes.title") && lines.contains("+ ") && lines.contains("Notes, retitled"))
+        expect(lines.contains("ui/notes.ts, from line") && lines.contains("− ") && lines.contains("notes.title") && lines.contains("+ ") && lines.contains("Notes, retitled"))
             << lines;
         // The oldest seen: the file as it was; a branch made there by name.
         expect(fatal(window.press(std::format("commits.log.commit.{}", oldest))));
@@ -184,7 +184,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
         // Back on main's last, a change made: committed here with its words, by the person.
         expect(fatal(window.press("commits.log.branch.main")));
         expect(ask(helper, R"({"op":"plugin.history.switch","to":"main"})").done);
-        expect(ask(helper, std::format(R"({{"op":"plugin.edit","path":"ui/notes.view.xdef.ts","text":{}}})", agent::json_text(retitled + "\n"))).done);
+        expect(ask(helper, std::format(R"({{"op":"plugin.edit","path":"ui/notes.ts","text":{}}})", agent::json_text(retitled + "\n"))).done);
         window.studio->refresh();  // as the window reads the domains a few times a second
         window.headless.settle();
         expect(window.text("commits.log.uncommitted.text") == "What runs is not committed.") << window.text("commits.log.uncommitted.text");
@@ -202,7 +202,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
         theirs.replace(theirs.find(worded), worded.size(), R"(text: "Notes, another way")");
         const auto cases = root / "notes" / "notes.cases.xdef.ts";
         const std::string more = mcpplibs::os::fs::read(cases).value_or("") + "// tried\n";
-        expect(ask(helper, std::format(R"({{"op":"plugin.edit","files":{{"ui/notes.view.xdef.ts":{},"notes.cases.xdef.ts":{}}}}})", agent::json_text(theirs), agent::json_text(more))).done);
+        expect(ask(helper, std::format(R"({{"op":"plugin.edit","files":{{"ui/notes.ts":{},"notes.cases.xdef.ts":{}}}}})", agent::json_text(theirs), agent::json_text(more))).done);
         expect(ask(helper, R"({"op":"plugin.history.commit","message":"another way"})").done);
         expect(ask(helper, R"({"op":"plugin.history.switch","to":"main"})").done);
         window.studio->refresh();
@@ -210,7 +210,7 @@ static UTest cases{"mstudio.editors.plugin", [] {
         expect(fatal(window.press("commits.log.branch.variant")));
         expect(window.text("commits.log.merge") == "Merge variant into main") << window.text("commits.log.merge");
         expect(fatal(window.press("commits.log.merge")));
-        expect(window.text("commits.log.refused").contains("ui/notes.view.xdef.ts")) << window.text("commits.log.refused");
+        expect(window.text("commits.log.refused").contains("ui/notes.ts")) << window.text("commits.log.refused");
         expect(!mcpplibs::os::fs::read(cases).value_or("").contains("// tried")) << "nothing merged yet";
         expect(fatal(window.press("commits.log.way.0"))) << window.text("commits.log.way.0");
         expect(window.node("commits.log.refused") == omui::NodeId{} && window.node("commits.log.ways") == omui::NodeId{});
@@ -230,11 +230,9 @@ static UTest cases{"mstudio.editors.plugin", [] {
             text.replace(at, find.size(), put);
             expect(mcpplibs::os::fs::write_atomic(root / "lister" / file, text).has_value());
         };
-        edit("ui/lister.view.xdef.ts", R"(signals: { shown: { type: "int", value: 0 } },)", R"(signals: { shown: { type: "int", value: 0 } }, models: { list: "note" },)");
-        edit("ui/lister.view.xdef.ts", R"(        {
-          type: "row",)", R"(        { type: "column", id: "lister.rows", children: [{ for: "note", in: "list", body: [{ type: "text", props: { text: { expr: "note.text" } } }] }] },
-        {
-          type: "row",)");
+        edit("ui/lister.ts", "import { button, column, row,", "import { button, column, each, model, row,");
+        edit("ui/lister.ts", R"(  row({ id: "lister.actions",)", R"(  column({ id: "lister.rows" }, [each(model("list"), (note) => text({ text: note.text }))]),
+  row({ id: "lister.actions",)");
         edit("main.ts", "({ notes: Object.keys", "({ rows: Object.keys");
         Window window(root / "lister");
         expect(window.studio->ask(R"({"op":"lister.set","key":"first","text":"One"})").done);

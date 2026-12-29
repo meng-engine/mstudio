@@ -8,7 +8,7 @@ export default defineApp({
   name: "status.bar",
   summary: "A bar for the window",
   version: "0.1.0",
-  places: { studio: { bar: "ui/status-bar.view.xdef.ts" } },
+  places: { studio: { bar: "ui/status-bar.ts" } },
   messages: {
     en: {
       find: "Find a command",

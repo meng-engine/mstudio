@@ -12,7 +12,7 @@ export default defineApp({
   version: "0.1.0",
   catalogs: ["formula.designer.ops.xdef.ts"],
   entry: "main.ts",
-  places: { studio: { editors: [{ id: "formula-designer", opens: ["object", "term"], view: "ui/formula-designer.view.xdef.ts" }] } },
+  places: { studio: { editors: [{ id: "formula-designer", opens: ["object", "term"], view: "ui/formula-designer.ts" }] } },
   messages: {
     en: {
       editor: { "formula-designer": "Formula designer" },

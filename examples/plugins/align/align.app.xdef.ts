@@ -8,7 +8,7 @@ export default defineApp({
   version: "0.1.0",
   catalogs: ["align.ops.xdef.ts"],
   entry: "main.ts",
-  places: { studio: { editors: [{ id: "align", opens: ["space"], view: "ui/align.view.xdef.ts" }] } },
+  places: { studio: { editors: [{ id: "align", opens: ["space"], view: "ui/align.ts" }] } },
   starts: { kinds: ["space"], operations: ["align.*"] },
   needs: { apps: ["hanim.documents@^0.1"] },
   effects: ["read", "reversible"],

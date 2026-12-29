@@ -24,9 +24,9 @@ sources = ["src/*.cppm", "src/*.cpp"]
 
 [dependencies]
 mstudio = { path = "../../../." }
-workbench.cts = { git = "https://github.com/meng-engine/workbench", rev = "fc9aec6820ef41a3b5e5fa3d0a11741ded3703fd" }
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "5036c424dd30ae927a42c4a5bf92555ff18d51f3" }
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "5036c424dd30ae927a42c4a5bf92555ff18d51f3" }
+workbench.cts = { git = "https://github.com/meng-engine/workbench", rev = "531940eafbf8be9c286d57e249bc5604b4205da2" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "87a12b3c17f15df9a97c2ac98c1f2ca47df75575" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "87a12b3c17f15df9a97c2ac98c1f2ca47df75575" }
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"

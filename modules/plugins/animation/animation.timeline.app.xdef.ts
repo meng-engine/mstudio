@@ -15,7 +15,7 @@ export default defineApp({
         {
           id: "animation-timeline",
           opens: ["timeline"],
-          view: "ui/animation-timeline.view.xdef.ts",
+          view: "ui/animation-timeline.ts",
           layout: {
             split: "column",
             sizes: [3, 2],

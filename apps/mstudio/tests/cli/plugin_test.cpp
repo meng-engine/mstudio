@@ -61,7 +61,7 @@ static UTest cases{"mstudio.plugin", [] {
         const Ran made = invoke({"mstudio", "plugin", "new", "notes", "--role", "domain", "--dir", mcpplibs::os::fs::utf8(directory), "--author", "agent:helper"});
         expect(eq(made.code, 0)) << made.err;
         expect(made.out.contains("notes.app.xdef.ts") && made.out.contains("main.ts") && made.out.contains("notes.cases.xdef.ts") &&
-               made.out.contains("ui/notes.view.xdef.ts") && made.out.contains("mstudio plugin check"))
+               made.out.contains("ui/notes.ts") && made.out.contains("mstudio plugin check"))
             << made.out;
         const Ran checked = invoke({"mstudio", "plugin", "check", mcpplibs::os::fs::utf8(directory)});
         expect(eq(checked.code, 0)) << checked.out << checked.err;

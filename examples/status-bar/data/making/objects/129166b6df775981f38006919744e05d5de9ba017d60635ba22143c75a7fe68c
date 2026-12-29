@@ -1,0 +1,46 @@
+// The bar over the window: a view document (openmui's), forty points tall. It is given what there is to show (signals the
+// window provides) and has the window's own items to place (slots); the room at its ends is the window's buttons' and Mui's.
+// A row that folds shows what has room for it, whole: the lowest `priority` leaves first, 0 never; `more` lists what left.
+import { add, box, given, icon, more, row, run, select, slot, text, toolButton, tr, view } from "openmui";
+
+const room = given("room", {});
+const project = given("project", {});
+const now = given("now", {});
+const steps = given("steps", {});
+const keys = given("keys", {});
+
+const margin = (end: "start" | "end") => box({ width: room.field(end), shrink: 0 });
+const side = { height: "100%", grow: 1, basis: 0, minWidth: 0, align: "center", gap: 2, overflow: "fold" } as const;
+const place = (name: string, priority = 0) => row({ id: `status-bar.${name}`, align: "center", shrink: 0, overflow: "fold", priority }, [slot(name)]);
+
+export default view("status.bar", row({ id: "status-bar", height: 40, grow: 1, align: "center" }, [
+  // What this is: the project, and the person's last step.
+  row({ id: "status-bar.start", ...side }, [
+    margin("start"),
+    toolButton({
+      id: "status-bar.project", label: select(project.kept.eq(""), project.title, add(add(project.title, " · "), project.kept)),
+      shrink: 1, minWidth: 48, onActivated: run("studio.save"),
+    }, [text({ text: project.title, style: "label", wrap: false, maxLines: 1, minWidth: 0 })]),
+    toolButton({
+      id: "status-bar.undo", priority: 5, label: select(steps.back.eq(""), tr("status.bar.undo_none"), tr("status.bar.undo", { what: steps.back })),
+      disabled: steps.back.eq(""), onActivated: run("studio.undo"),
+    }, [icon({ name: "undo" })]),
+    more({ id: "status-bar.start.more", label: tr("status.bar.more") }),
+  ]),
+  // What goes on, and the way to everything.
+  toolButton({ id: "status-bar.now", width: "28%", minWidth: 160, maxWidth: 420, shrink: 0, label: tr("status.bar.find"), onActivated: run("studio.find") }, [
+    icon({ name: "search", size: 14 }),
+    text({ text: select(now.who.eq(""), tr("status.bar.find"), now.words), style: "caption", wrap: false, maxLines: 1, grow: 1, minWidth: 0 }),
+    text({ text: keys.find, style: "caption", color: "text_disabled", wrap: false, priority: 1 }),
+  ]),
+  // Who is here and what they may: the window's own items.
+  row({ id: "status-bar.end", ...side, justify: "end" }, [
+    place("people"),
+    place("waiting"),
+    place("level", 21),
+    place("review", 20),
+    place("stop"),
+    more({ id: "status-bar.end.more", label: tr("status.bar.more") }),
+    margin("end"),
+  ]),
+]));

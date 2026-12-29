@@ -19,6 +19,6 @@ mstudio render          # out/making.webm: 1920 × 1080, 60 frames a second
 | [data/drawn.timeline.xdef.ts](data/drawn.timeline.xdef.ts), [data/written.timeline.xdef.ts](data/written.timeline.xdef.ts) | The cuts: which stretches are shown, how fast, what is said, where the camera looks |
 | [plugins/status.bar/](plugins/status.bar) | The bar as the second record leaves it: the plugin the work was done on |
 
-The records are of 2026-12-24. What arranged the window then is left out, and the source stands beside the canvas as it does in the workbench now; the changes are whole and in their order. Each step of a record holds the hash of what it left, so a film that would show something else does not render.
+The records are of 2026-12-24. What arranged the window then is left out, and the source stands beside the canvas as it does in the workbench now; the changes are whole and in their order. The view was a view document of data then (`status-bar.view.xdef.ts`) and is omui's TypeScript now: on 2026-12-30 the same thirteen requests were made anew upon it, and their times, words and hands are those of the record. Each step of a record holds the hash of what it left, so a film that would show something else does not render.
 
 The bar went on from here: Meng Studio carries the finished plugin as [`bar`](../../modules/plugins/bar).

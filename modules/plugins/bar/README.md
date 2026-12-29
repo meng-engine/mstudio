@@ -1,8 +1,8 @@
 # status.bar — the window's status bar in TypeScript
 
-This is a script plugin of Meng Studio's workbench (view role, D-489). It contributes the window's status bar (`places.studio.bar`) as one view document. The program's own bar is written in C++ and is the default; a person chooses another in Plugins or on Mui's card (the setting `window.bar`). Mui, at the bar's start, belongs to the program and stays in place.
+This is a script plugin of Meng Studio's workbench (view role, D-489). It contributes the window's status bar (`places.studio.bar`) as one view, written with omui's builders ([ui/status-bar.ts](ui/status-bar.ts)). The program's own bar is written in C++ and is the default; a person chooses another in Plugins or on Mui's card (the setting `window.bar`). Mui, at the bar's start, belongs to the program and stays in place.
 
-The plugin has no code. The window provides the signals and models the bar shows (room, status, project, now, busy, steps, reviewing, keys; people, plugins, jobs). The items call the window's verbs (`studio.find`, `studio.save`, `studio.undo`, `studio.redo`, `studio.open`). Five parts are the window's own, placed by the document: people, waiting, level, stop and review.
+The plugin has no code. The window provides the signals and models the bar shows (room, status, project, now, busy, steps, reviewing, keys; people, plugins, jobs). The items call the window's verbs (`studio.find`, `studio.save`, `studio.undo`, `studio.redo`, `studio.open`). Five parts are the window's own, placed by the view (`slot`): people, waiting, level, stop and review.
 
 ```text
 mstudio plugin check modules/plugins/bar                   Meng Studio's suite on it

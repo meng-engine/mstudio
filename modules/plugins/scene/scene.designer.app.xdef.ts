@@ -17,7 +17,7 @@ export default defineApp({
         {
           id: "scene-designer",
           opens: ["world"],
-          view: "ui/scene-designer.view.xdef.ts",
+          view: "ui/scene-designer.ts",
           layout: { area: "scene", editor: "scene-designer", of: "@" },
         },
       ],

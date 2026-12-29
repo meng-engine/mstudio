@@ -11,7 +11,7 @@ export default defineApp({
   version: "0.1.0",
   catalogs: ["world.panel.ops.xdef.ts"],
   entry: "main.ts",
-  places: { studio: { editors: [{ id: "world-panel", opens: ["world"], view: "ui/world-panel.view.xdef.ts" }] } },
+  places: { studio: { editors: [{ id: "world-panel", opens: ["world"], view: "ui/world-panel.ts" }] } },
   messages: {
     en: {
       editor: { "world-panel": "World panel" },

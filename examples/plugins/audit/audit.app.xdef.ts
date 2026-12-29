@@ -8,7 +8,7 @@ export default defineApp({
   version: "0.1.0",
   catalogs: ["audit.ops.xdef.ts"],
   entry: "main.ts",
-  places: { studio: { editors: [{ id: "audit", opens: ["document"], view: "ui/audit.view.xdef.ts" }] } },
+  places: { studio: { editors: [{ id: "audit", opens: ["document"], view: "ui/audit.ts" }] } },
   starts: { kinds: ["document"], operations: ["audit.*"] },
   needs: { apps: ["hanim.documents@^0.1", "contrast@^0.1"] },
   effects: ["read", "reversible"],

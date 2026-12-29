@@ -520,7 +520,7 @@ operation("reach.one", () => 1);
         const auto directory = made();
         const auto plugin = directory / "plugins" / "tally";
         std::filesystem::create_directories(mcpplibs::os::fs::extended(plugin));
-        expect(fatal(mcpplibs::os::fs::write_atomic(plugin / "tally.app.xdef.json", R"({"$format":"app@1","app":{"name":"tally","version":"0.1.0","messages":{"en":{"count":"So many"}},"places":{"cards":[{"id":"tally","view":"tally.view.xdef.ts"}]}}})").has_value()));
+        expect(fatal(mcpplibs::os::fs::write_atomic(plugin / "tally.app.xdef.json", R"({"$format":"app@1","app":{"name":"tally","version":"0.1.0","messages":{"en":{"count":"So many"}},"places":{"cards":[{"id":"tally","view":"tally.ts"}]}}})").has_value()));
         std::vector<std::string> told;
         const auto opened = mstudio::Project::open({.directory = directory, .domains = {mstudio::animation()}, .told = [&](std::string_view what) { told.emplace_back(what); }});
         expect(fatal(opened.has_value())) << (opened ? "" : opened.error());
