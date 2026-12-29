@@ -42,5 +42,5 @@ meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "11d07b2
 mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
 mstudio = { path = "../../." }
 "mstudio.project" = { path = "../../modules/project" }  # the tables in the workbench's window
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "f26bbc6d4eea68fc6ff62b329df5941338ae91e0" }
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "b0bcbbe6ed4cb04ceca3e551feb9f8954e579952" }
 "mstudio.plugin.cts" = { path = "../../modules/plugin/cts" }
