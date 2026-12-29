@@ -27,7 +27,7 @@ kind = "lib"
 sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
-workbench = { git = "https://github.com/meng-engine/workbench", rev = "80044ad92b16f2e72aae38208eb1840b2886c2f4" }  # plugins: their manifests, their host, what each may do
+workbench = { git = "https://github.com/meng-engine/workbench", rev = "fc9aec6820ef41a3b5e5fa3d0a11741ded3703fd" }  # plugins: their manifests, their host, what each may do
 meng.agent = { git = "https://github.com/meng-engine/magent", rev = "5036c424dd30ae927a42c4a5bf92555ff18d51f3", features = ["host", "documents"] }
 "meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "5036c424dd30ae927a42c4a5bf92555ff18d51f3" }
 openlifa.openas = "0.2.8"
