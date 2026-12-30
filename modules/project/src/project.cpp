@@ -10,6 +10,7 @@ import mlibs.project;
 import mlibs.rhi;
 import mcpplibs.os;
 import omui.view;
+import omui.viewdoc;
 import hanim.studio;
 import meng.audio;
 import meng.video;
@@ -180,7 +181,7 @@ namespace {
 // The files of the project's own plugins, as one of its domains.
 struct PluginFilesDomain final : Plugin {
     PluginFiles files;
-    PluginFilesDomain(PluginHost& host, const std::filesystem::path& directory) : files(host, {.directory = directory, .held = {".view.xdef.ts", ".view.xdef.json"}}) {}
+    PluginFilesDomain(PluginHost& host, const std::filesystem::path& directory) : files(host, {.directory = directory, .held = omui::viewdoc::is_view_file}) {}
     std::vector<meng::agent::Subject*> subjects() override { return {&files}; }
 };
 

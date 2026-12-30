@@ -220,12 +220,12 @@ static UTest cases{"mstudio.timeline_designer", [] {
         const Project project("view");
         Window window(project);
         agent::SubjectSession helper({window.design.get()}, {.actor = {openas::Kind::agent, "claude", {}}});
-        const auto file = project.plugin / "ui" / "animation-timeline.view.xdef.ts";
+        const auto file = project.plugin / "ui" / "animation-timeline.ts";
         const std::string before = read(file);
         std::string after = before;
-        constexpr std::string_view worded = R"(tr('animation.timeline.choose'))";
-        after.replace(after.find(worded), worded.size(), "format('{} · {} s', of, moment)");
-        const Reply props = ask(helper, R"({"op":"props","subject":"plugin","at":"ui/animation-timeline.view.xdef.ts"})");
+        constexpr std::string_view worded = R"(tr("animation.timeline.choose"))";
+        after.replace(after.find(worded), worded.size(), R"x(call("format", "{} · {} s", given("of", ""), given("moment", 0)))x");
+        const Reply props = ask(helper, R"({"op":"props","subject":"plugin","at":"ui/animation-timeline.ts"})");
         auto parsed = mlibs::json::Document::parse(props.data, "props");
         expect(fatal(props.done && parsed.has_value())) << props.text;
         std::string request = parsed->root()["properties"][0]["write"].dump();

@@ -100,35 +100,35 @@ static UTest cases{"mstudio.plugin_design", [] {
         expect(ask(helper, R"({"op":"notes.set","key":"kept","text":"across"})").done);
         // The tree: its files, `ui` a folder; a view's text and the request that writes it.
         const Reply tree = ask(helper, R"({"op":"tree","subject":"plugin","depth":2})");
-        expect(tree.done && tree.data.contains(R"("address":"ui")") && tree.data.contains(R"("address":"ui/notes.view.xdef.ts")") && tree.data.contains(R"("kind":"view")"))
+        expect(tree.done && tree.data.contains(R"("address":"ui")") && tree.data.contains(R"("address":"ui/notes.ts")") && tree.data.contains(R"("kind":"view")"))
             << tree.data;
-        const Reply props = ask(helper, R"({"op":"props","subject":"plugin","at":"ui/notes.view.xdef.ts"})");
+        const Reply props = ask(helper, R"({"op":"props","subject":"plugin","at":"ui/notes.ts"})");
         auto parsed = mlibs::json::Document::parse(props.data, "props");
         expect(fatal(props.done && parsed.has_value())) << props.text;
         const std::string write = parsed->root()["properties"][0]["write"].dump();
-        const std::string before = read(directory / "ui" / "notes.view.xdef.ts");
+        const std::string before = read(directory / "ui" / "notes.ts");
         std::string after = before;
         after.replace(after.find("notes notes"), 11, "notes, edited");
         std::string request = write;
         request.replace(request.find(R"({"$value":{}})"), 13, agent::json_text(after));
         const Reply edited = ask(helper, request);
         expect(edited.done && edited.data.contains(R"("author":"agent:helper")")) << edited.text;
-        expect(read(directory / "ui" / "notes.view.xdef.ts") == after) << "the file is the text written";
+        expect(read(directory / "ui" / "notes.ts") == after) << "the file is the text written";
         expect(held.host.find("notes")->state == workbench::PluginState::active);
         expect(ask(helper, R"({"op":"notes.list"})").data.contains(R"({"key":"kept","text":"across"})")) << "reloaded, its state kept";
         const Reply undone = ask(helper, R"({"op":"undo"})");
         expect(undone.done) << undone.text;
-        expect(read(directory / "ui" / "notes.view.xdef.ts") == before) << "the bytes back";
+        expect(read(directory / "ui" / "notes.ts") == before) << "the bytes back";
         // One stretch of it, without the rest of the file said again.
-        const Reply twice = ask(helper, R"({"op":"plugin.edit","path":"ui/notes.view.xdef.ts","find":"}, style: ","put":"}, tone: "})");
-        expect(!twice.done && twice.text.contains("2 times, at lines 15, 16") && read(directory / "ui" / "notes.view.xdef.ts") == before) << twice.text;
-        const Reply stretch = ask(helper, R"({"op":"plugin.edit","path":"ui/notes.view.xdef.ts","find":"text: { tr: \"notes.title\" }","put":"text: \"notes, stretched\""})");
-        expect(stretch.done && stretch.data.contains(R"("lines":{"ui/notes.view.xdef.ts":[15,15]})")) << stretch.text << stretch.data;
+        const Reply twice = ask(helper, R"({"op":"plugin.edit","path":"ui/notes.ts","find":"), style: ","put":"), tone: "})");
+        expect(!twice.done && twice.text.contains("2 times, at lines 8, 9") && read(directory / "ui" / "notes.ts") == before) << twice.text;
+        const Reply stretch = ask(helper, R"x({"op":"plugin.edit","path":"ui/notes.ts","find":"text: tr(\"notes.title\")","put":"text: \"notes, stretched\""})x");
+        expect(stretch.done && stretch.data.contains(R"("lines":{"ui/notes.ts":[8,8]})")) << stretch.text << stretch.data;
         std::string stretched = before;
-        constexpr std::string_view worded = R"(text: { tr: "notes.title" })";
+        constexpr std::string_view worded = R"x(text: tr("notes.title"))x";
         stretched.replace(stretched.find(worded), worded.size(), "text: \"notes, stretched\"");
-        expect(read(directory / "ui" / "notes.view.xdef.ts") == stretched);
-        expect(ask(helper, R"({"op":"undo"})").done && read(directory / "ui" / "notes.view.xdef.ts") == before);
+        expect(read(directory / "ui" / "notes.ts") == stretched);
+        expect(ask(helper, R"({"op":"undo"})").done && read(directory / "ui" / "notes.ts") == before);
     };
 
     "a file that is no text — a picture — is told by its size, put in and taken out by its bytes, and a change of it taken back to them"_test = [] {
@@ -213,7 +213,7 @@ static UTest cases{"mstudio.plugin_design", [] {
         workbench::PluginHost host({.gives = {"studio@1"}, .project = project});
         expect(fatal(host.discover_plugin(project / "plugins" / "notes").has_value()));
         expect(host.agree("notes").has_value() && host.enable("notes").has_value() && host.activate("notes").has_value());
-        workbench::PluginFiles files(host, {.directory = project, .held = {".view.xdef.ts"}});
+        workbench::PluginFiles files(host, {.directory = project, .held = [](std::string_view path) { return path.starts_with("ui/"); }});
         mstudio::ProjectHistory history([&] { return std::vector<agent::Subject*>{&files}; }, project / ".mstudio" / "history");
         history.on_ask([&](const meng::agent::Request& request) { files.by(request.actor, request.joined); });
         agent::SubjectSession helper({&history, &files}, {.actor = {openas::Kind::agent, "helper", {}}, .changes = std::make_shared<agent::Changes>()});
@@ -228,7 +228,7 @@ static UTest cases{"mstudio.plugin_design", [] {
         const auto manifest = project / "plugins" / "notes" / "notes.app.xdef.ts";
         const std::string was = read(manifest);
         const auto texts = files.sources()->texts();
-        expect(texts.contains("plugins/notes/notes.app.xdef.ts") && std::ranges::none_of(texts, [](const auto& one) { return one.first.ends_with(".view.xdef.ts"); }));
+        expect(texts.contains("plugins/notes/notes.app.xdef.ts") && std::ranges::none_of(texts, [](const auto& one) { return one.first.contains("/ui/"); }));
         const auto listed = files.children("plugins/notes");
         expect(listed && std::ranges::contains(*listed, "manifest", &agent::DesignNode::kind));
 

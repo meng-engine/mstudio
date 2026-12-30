@@ -18,7 +18,7 @@ export default defineApp({
         {
           id: "machine-designer",
           opens: ["machine", "behavior"],
-          view: "ui/machine-designer.view.xdef.ts",
+          view: "ui/machine-designer.ts",
           layout: { area: "machine", editor: "machine-designer", of: "@" },
         },
       ],

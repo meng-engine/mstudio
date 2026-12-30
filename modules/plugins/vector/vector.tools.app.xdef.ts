@@ -11,7 +11,7 @@ export default defineApp({
   version: "0.1.0",
   catalogs: ["vector.tools.ops.xdef.ts"],
   entry: "main.ts",
-  places: { studio: { editors: [{ id: "vector-tools", opens: ["object"], view: "ui/vector-tools.view.xdef.ts" }] } },
+  places: { studio: { editors: [{ id: "vector-tools", opens: ["object"], view: "ui/vector-tools.ts" }] } },
   messages: {
     en: {
       editor: { "vector-tools": "Vector tools" },

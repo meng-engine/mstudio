@@ -283,7 +283,7 @@ static UTest cases{"mstudio.bar", [] {
         Desk desk(directory.parent_path());
         expect(desk.studio->ask(put_ribbon).done);
         desk.read();
-        const auto view = directory / "ui" / "ribbon.view.xdef.ts";
+        const auto view = directory / "ui" / "ribbon.ts";
         const std::string first = mcpplibs::os::fs::read(view).value_or("");
         const auto write = [&](std::string_view from, std::string_view to) {
             std::string text = first;
@@ -295,12 +295,12 @@ static UTest cases{"mstudio.bar", [] {
             desk.read();
         };
         const omui::NodeId now = desk.node("ribbon.now");
-        write("max_width: 420", "max_width: 300");
+        write("maxWidth: 420", "maxWidth: 300");
         expect(desk.bounds("ribbon.now").width == 300.0f && desk.node("ribbon.now") == now) << desk.bounds("ribbon.now").width;
-        write("({ type: \"more\", id: at(id)", "({ type: \"mor\", id: at(id)");
+        write("=> more({ id: at(id)", "=> mor({ id: at(id)");
         expect(desk.shows("ribbon.now") && desk.bounds("ribbon.now").width == 300.0f) << "what stood before stays";
         expect(desk.studio->bar_wrong.peek().contains("mor")) << desk.studio->bar_wrong.peek();
-        write("max_width: 420", "max_width: 420");
+        write("maxWidth: 420", "maxWidth: 420");
         expect(desk.bounds("ribbon.now").width > 300.0f && desk.studio->bar_wrong.peek().empty());
     };
 

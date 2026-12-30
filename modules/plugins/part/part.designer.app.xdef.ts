@@ -16,7 +16,7 @@ export default defineApp({
         {
           id: "part-designer",
           opens: ["part"],
-          view: "ui/part-designer.view.xdef.ts",
+          view: "ui/part-designer.ts",
           layout: { area: "part", editor: "part-designer", of: "@" },
         },
       ],

@@ -119,7 +119,7 @@ public:
     struct Lines {
         std::int64_t from = 0, to = 0, hue = -1;
     };
-    // What was changed of a source (`view/plugins/bar/ui/bar.view.xdef.ts`) after `seen`, each edit's lines where they are
+    // What was changed of a source (`view/plugins/bar/ui/bar.ts`) after `seen`, each edit's lines where they are
     // now and its author's colour; `whole`, all that differs, in the colour of who changed last, where the book says no lines.
     [[nodiscard]] std::vector<Lines> lines_since(std::uint64_t seen, std::string_view source, Lines whole);
     // `run` after `wait` seconds on the window's clock; nothing where no window serves this studio.
@@ -414,7 +414,7 @@ public:
     [[nodiscard]] std::string front() const;
     // The rows of a model of the window's, in place of those it has (a plugin's bar lists them); no window yet: nothing.
     void put_rows(const std::string& model, std::vector<omui::Row> rows);
-    // The view of an area whose editor type a script plugin contributes: the plugin's view document (`defineView`,
+    // The view of an area whose editor type a script plugin contributes: the plugin's view document (`view(…)`,
     // openmui's) as the window's elements, its buttons' verbs the plugin's operations — each sent as the person's
     // request through this studio's session. Read again, in place, when the plugin is reloaded. A view saying why
     // when there is none: no plugin contributes the type, it is not active, its view does not read.

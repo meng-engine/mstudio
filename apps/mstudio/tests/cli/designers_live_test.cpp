@@ -93,14 +93,14 @@ static UTest cases{"mstudio.designers", [] {
             agent::SubjectSession helper({&design}, {.actor = {openas::Kind::agent, "helper", {}}});
             const fs::path file = project.plugins().find(name)->directory / mcpplibs::os::fs::from_utf8(editor.view);
             const std::string view = mcpplibs::os::fs::read(file).value_or("");
-            const auto children = view.find("children: [", view.find("root:"));
+            const auto children = view.find("}, [", view.find("export default view("));
             expect(fatal(children != std::string::npos)) << name;
-            const auto with = [&](std::string_view line) { return view.substr(0, children + 11) + std::string(line) + view.substr(children + 11); };
+            const auto with = [&](std::string_view line) { return view.substr(0, children + 4) + std::string(line) + view.substr(children + 4); };
             const auto edit = [&](const std::string& text) {
                 return ask(helper, std::format(R"({{"op":"plugin.edit","path":{},"text":{}}})", agent::json_text(editor.view), agent::json_text(text)));
             };
             expect(!shows(headless, "seen-by-an-agent"));
-            const Reply done = edit(with(R"({ type: "text", id: "seen-by-an-agent", props: { text: "Seen by an agent" } }, )"));
+            const Reply done = edit(with(R"(text({ id: "seen-by-an-agent", text: "Seen by an agent" }), )"));
             expect(done.done) << name << ": " << done.text;
             (void)headless.advance(omui::seconds(1.0 / 60));
             expect(shows(headless, "seen-by-an-agent")) << name << ": not in the next frame";
