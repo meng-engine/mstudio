@@ -22,7 +22,7 @@ The data kinds the evaluations read are this package's (`eval`, `tasks`, `compar
 The editors' widgets (curve, graph, dope sheet, timeline, manipulator, weight brush, 3D viewport) and the designers, each in a real window at rest, hovered, pressed, dragged part of the way and focused by the keyboard.
 
 ```sh
-mstudio-devtools check states --screen HDMI-0 [--only A,B] [--sheets] [--list] [--out DIR] [--mstudio PATH]
+mstudio-devtools check states --screen <output> [--only A,B] [--sheets] [--list] [--out DIR] [--mstudio PATH]
 ```
 
 A widget's window is this program's own (`check states-window NAME`, a fixed document); a designer's is `mstudio open` on a project made under `target/states/work/`. Both are driven at their agent endpoint — synthesised input addressed to places in nodes, captured by the window itself —, so the person's pointer is never moved and their keyboard never taken (a window opened by `OMUI_OPEN_AT`, or `--screen`'s monitor). A state fails when its picture is the one at rest, and `focus` also when no ring of the theme's `focus` colour came with it; a state a target has no way to be in says why in the list (`none`). The list is data: [editors.states.xdef.json](editors.states.xdef.json) (`states@1`: a scene's window, what brings it there (`setup`: a press, or an agent's `ask`), its targets). Pictures, a sheet a scene and `report.json` go to `target/states/`; `--sheets` writes each designer's sheet into its README's `media/`.
